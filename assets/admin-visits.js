@@ -22,10 +22,20 @@ export function goalOf(h) {
   if (/^https:\/\/xn--h49a23sumlf7l\.kr/.test(h)) return '선불폰 사이트 이동';
   if (/pf\.kakao\.com/.test(h)) return '카카오톡 상담';
   if (h === 'tel:') return '전화';
+  if (h === 'form:sent') return '연락 요청 접수';
   return '';
 }
 const PAGES = { '/': '메인', '/open/self': '셀프개통', '/plans': 'KT 요금제', '/plans/kt': 'KT 요금제', '/plans/lg': 'LG 요금제', '/plans/prepaid': '선불요금제', '/usim': '유심구매', '/esim': 'eSIM', '/faq': '자주 묻는 질문', '/blog': '블로그 목록', '/support/contact': '1:1 문의', '/support/center': '센터 안내', '/privacy': '개인정보처리방침' };
-export const pageName = p => { p = (p || '/').replace(/\.html$/, '').replace(/^\/index$/, '/') || '/'; if (p === '/open-self') p = '/open/self'; if (p.startsWith('/plans-')) p = p.replace('-', '/'); return PAGES[p] || (p.startsWith('/blog/') ? '블로그 · ' + p.slice(6).replace(/-/g, ' ') : p); };
+const PREPAID = 'prepaid:', PRE_PAGES = { '/': '메인', '/index': '메인', '/blog': '블로그 목록', '/blog/index': '블로그 목록', '/blog/post': '블로그 글', '/faq': '자주 묻는 질문', '/faq/index': '자주 묻는 질문' };
+export const pageName = (p, site) => {
+  p = p || '/';
+  if (p.startsWith(PREPAID)) { site = '가토선불폰'; p = p.slice(PREPAID.length) || '/'; }
+  if (site === '가토선불폰') {
+    p = p.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+    return '선불폰 · ' + (PRE_PAGES[p] || (p.startsWith('/blog/post/') ? '블로그 · ' + p.slice(11).replace(/-/g, ' ') : p));
+  }
+  p = p.replace(/\.html$/, '').replace(/^\/index$/, '/') || '/'; if (p === '/open-self') p = '/open/self'; if (p.startsWith('/plans-')) p = p.replace('-', '/'); return PAGES[p] || (p.startsWith('/blog/') ? '블로그 · ' + p.slice(6).replace(/-/g, ' ') : p);
+};
 
 const dayKST = d => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 const timeKST = d => d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -36,15 +46,16 @@ export function summarize(id, d) {
   const clicks = events.filter(e => e.k === 'click');
   const goals = [...new Set(clicks.map(e => goalOf(e.h)).filter(Boolean))];
   const last = clicks[clicks.length - 1];
-  return { id, at: toDate(d.startedAt), ip: d.ip || '', source: d.source || SOURCES_DIRECT, detail: d.detail || '', ref: d.ref || '', landing: d.landing || '/', device: d.device || '', events, clicks, goals,
-    last: last ? last.l + (last.a ? ` (${last.a})` : '') : '', lastPage: events.length ? events[events.length - 1].p : d.landing };
+  const raw = d.landing || '/', site = raw.startsWith(PREPAID) ? '가토선불폰' : '가토통신', landing = raw.replace(PREPAID, '') || '/';
+  return { id, site, at: toDate(d.startedAt), ip: d.ip || '', source: d.source || SOURCES_DIRECT, detail: d.detail || '', ref: d.ref || '', landing, device: d.device || '', events, clicks, goals,
+    last: last ? last.l + (last.a ? ` (${last.a})` : '') : '', lastPage: events.length ? events[events.length - 1].p : landing };
 }
 
 export function csv(rows) {
   const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-  const head = ['접속 시각(한국)', 'IP 주소', '유입', '상세(키워드·사이트)', '첫 페이지', '기기', '클릭 수', '마지막으로 누른 버튼', '신청·상담 버튼', '이동 순서'];
-  return '﻿' + [head, ...rows.map(r => [timeKST(r.at), r.ip, r.source, r.detail, pageName(r.landing), r.device, r.clicks.length, r.last, r.goals.join(', '),
-    r.events.map(e => e.k === 'view' ? `[${pageName(e.p)}]` : e.l).join(' > ')])].map(l => l.map(cell).join(',')).join('\r\n');
+  const head = ['접속 시각(한국)', '사이트', 'IP 주소', '유입', '상세(키워드·사이트)', '첫 페이지', '기기', '클릭 수', '마지막으로 누른 버튼', '신청·상담 버튼', '이동 순서'];
+  return '﻿' + [head, ...rows.map(r => [timeKST(r.at), r.site, r.ip, r.source, r.detail, pageName(r.landing, r.site), r.device, r.clicks.length, r.last, r.goals.join(', '),
+    r.events.map(e => e.k === 'view' ? `[${pageName(e.p, r.site)}]` : e.l).join(' > ')])].map(l => l.map(cell).join(',')).join('\r\n');
 }
 
 export function initVisits({ db, auth, fs, esc, toast }) {
@@ -53,13 +64,13 @@ export function initVisits({ db, auth, fs, esc, toast }) {
   let all = [], page = 0, open = new Set(), loading = 0;
 
   const since = () => { const n = Number($('vDays').value); const start = new Date(dayKST(new Date()) + 'T00:00:00+09:00'); return new Date(start.getTime() - (n - 1) * 864e5); };
-  const filtered = () => { const s = $('vSrc').value, ip = $('vIp').value.trim(); return all.filter(r => (!s || r.source === s) && (!ip || r.ip.includes(ip))); };
+  const filtered = () => { const site = $('vSite').value, s = $('vSrc').value, ip = $('vIp').value.trim(); return all.filter(r => (!site || r.site === site) && (!s || r.source === s) && (!ip || r.ip.includes(ip))); };
 
   function draw() {
     const rows = filtered(), n = rows.length;
     const count = f => rows.filter(f).length;
     const pct = v => n ? Math.round(v / n * 100) + '%' : '-';
-    const tiles = [['방문', n], ['버튼을 하나라도 누름', count(r => r.clicks.length)], ['셀프개통 페이지를 봄', count(r => r.events.some(e => e.k === 'view' && pageName(e.p) === '셀프개통'))],
+    const tiles = [['방문', n], ['버튼을 하나라도 누름', count(r => r.clicks.length)], $('vSite').value === '가토선불폰' ? ['연락 요청 접수', count(r => r.goals.includes('연락 요청 접수'))] : ['셀프개통 페이지를 봄', count(r => r.events.some(e => e.k === 'view' && pageName(e.p, r.site) === '셀프개통'))],
       ['개통 신청 버튼 누름', count(r => r.goals.some(g => g.endsWith('개통 신청')))], ['카카오톡·전화 누름', count(r => r.goals.includes('카카오톡 상담') || r.goals.includes('전화'))]];
     $('vTiles').innerHTML = tiles.map(([k, v], i) => `<div class="card vtile"><span>${k}</span><b>${v}</b><em>${i ? '방문의 ' + pct(v) : '같은 IP ' + new Set(rows.map(r => r.ip)).size + '개'}</em></div>`).join('');
 
@@ -67,15 +78,15 @@ export function initVisits({ db, auth, fs, esc, toast }) {
     const bars = (list, empty) => { const max = list.length ? list[0][1] : 1; return list.length ? list.slice(0, 10).map(([k, v]) => `<div class="vbar"><span title="${esc(k)}">${esc(k)}</span><i><u style="width:${v / max * 100}%"></u></i><b>${v}</b></div>`).join('') : `<p class="note">${empty}</p>`; };
     $('vBySrc').innerHTML = bars(tally(rows.map(r => r.source)), '기록이 없어요.');
     $('vByBtn').innerHTML = bars(tally(rows.flatMap(r => [...new Set(r.clicks.map(e => e.l + (e.a ? ` (${e.a})` : '')))])), '아직 누른 버튼이 없어요.');
-    $('vByLast').innerHTML = bars(tally(rows.map(r => r.last || '아무것도 안 누름 · ' + pageName(r.landing))), '기록이 없어요.');
+    $('vByLast').innerHTML = bars(tally(rows.map(r => r.last || '아무것도 안 누름 · ' + pageName(r.landing, r.site))), '기록이 없어요.');
 
     const ipDays = new Map(); all.forEach(r => { if (!ipDays.has(r.ip)) ipDays.set(r.ip, new Set()); ipDays.get(r.ip).add(dayKST(r.at)); });
     const pages = Math.max(1, Math.ceil(n / PER)); page = Math.min(page, pages - 1);
     $('vRows').innerHTML = rows.slice(page * PER, page * PER + PER).map(r => {
       const on = open.has(r.id);
-      const main = `<tr class="vr${on ? ' on' : ''}" data-id="${esc(r.id)}"><td><button type="button" class="vtg" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(timeKST(r.at))}</button></td><td><button type="button" class="vip" data-ip="${esc(r.ip)}">${esc(r.ip)}</button></td><td>${ipDays.get(r.ip).size}</td><td>${esc(r.source)}</td><td class="dim">${esc(r.detail)}</td><td>${esc(pageName(r.landing))}</td><td>${esc(r.device)}</td><td>${r.last ? esc(r.last) : '<span class="dim">안 누름</span>'}${r.goals.map(g => ` <span class="chip">${esc(g)}</span>`).join('')}</td><td>${r.clicks.length}</td></tr>`;
+      const main = `<tr class="vr${on ? ' on' : ''}" data-id="${esc(r.id)}"><td><button type="button" class="vtg" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(timeKST(r.at))}</button></td><td><button type="button" class="vip" data-ip="${esc(r.ip)}">${esc(r.ip)}</button></td><td>${ipDays.get(r.ip).size}</td><td>${esc(r.source)}</td><td class="dim">${esc(r.detail)}</td><td>${esc(pageName(r.landing, r.site))}</td><td>${esc(r.device)}</td><td>${r.last ? esc(r.last) : '<span class="dim">안 누름</span>'}${r.goals.map(g => ` <span class="chip">${esc(g)}</span>`).join('')}</td><td>${r.clicks.length}</td></tr>`;
       if (!on) return main;
-      const steps = r.events.map(e => `<li><time>${esc(toDate(e.t).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' }))}</time>${e.k === 'view' ? `<span><b>${esc(pageName(e.p))}</b> 페이지를 열었어요</span>` : `<span>「${esc(e.l)}」 누름 <small>${esc([pageName(e.p), e.a].filter(Boolean).join(' · '))}${e.h ? ' → ' + esc(e.h) : ''}</small>${goalOf(e.h) ? ` <span class="chip">${goalOf(e.h)}</span>` : ''}</span>`}</li>`).join('');
+      const steps = r.events.map(e => `<li><time>${esc(toDate(e.t).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' }))}</time>${e.k === 'view' ? `<span><b>${esc(pageName(e.p, r.site))}</b> 페이지를 열었어요</span>` : `<span>${e.h === 'form:sent' ? esc(e.l) : `「${esc(e.l)}」 누름`} <small>${esc([pageName(e.p, r.site), e.a].filter(Boolean).join(' · '))}${e.h && e.h !== 'form:sent' ? ' → ' + esc(e.h) : ''}</small>${goalOf(e.h) ? ` <span class="chip">${goalOf(e.h)}</span>` : ''}</span>`}</li>`).join('');
       return main + `<tr class="vd"><td colspan="9">${r.ref ? `<p class="note">들어오기 전 주소: ${esc(r.ref)}</p>` : ''}<ol>${steps}</ol></td></tr>`;
     }).join('') || '<tr><td colspan="9" class="dim" style="padding:20px">조건에 맞는 기록이 없어요.</td></tr>';
     $('vPage').textContent = `${page + 1} / ${pages} 페이지`;
@@ -126,7 +137,7 @@ export function initVisits({ db, auth, fs, esc, toast }) {
   }
 
   $('vDays').onchange = load; $('vReload').onclick = load;
-  $('vSrc').onchange = () => { page = 0; draw(); };
+  $('vSrc').onchange = $('vSite').onchange = () => { page = 0; draw(); };
   $('vIp').oninput = () => { page = 0; draw(); };
   $('vPrev').onclick = () => { page--; draw(); }; $('vNext').onclick = () => { page++; draw(); };
   $('vRows').onclick = e => {

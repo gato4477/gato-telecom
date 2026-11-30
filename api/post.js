@@ -245,6 +245,7 @@ ${body}
 </div>
 </footer>
 <script src="/assets/site.js?v=1" defer></script>
+<script src="/assets/track.js?v=1" defer></script>
 </body>
 </html>`;
 

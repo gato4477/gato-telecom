@@ -68,6 +68,28 @@ body{background:var(--bg)}
 .sb.on{background:var(--tint);color:var(--pri);border-color:#A9D9F5}
 .f{display:flex;flex-direction:column;gap:6px}
 .f>span{font-size:14px;font-weight:700}
+.vf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 20px}
+.vf select,.vf input[type=text]{height:40px;border:1px solid var(--line2);border-radius:10px;padding:0 12px;font-size:14px;background:#fff}
+.vtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.vtile{padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.vtile span{font-size:13px;color:var(--m);font-weight:700}.vtile b{font-size:28px;font-weight:900;color:var(--deep)}.vtile em{font-style:normal;font-size:12px;color:var(--m)}
+.vsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.vsum .card{padding:18px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.vbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13px}
+.vbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar i{height:8px;background:var(--tint);border-radius:99px;overflow:hidden}.vbar u{display:block;height:100%;background:var(--pri);border-radius:99px}.vbar b{text-align:right}
+.vtw{overflow-x:auto}
+.vt{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
+.vt th{text-align:left;padding:11px 10px;background:#F3F6F9;font-weight:700;white-space:nowrap}
+.vt td{padding:11px 10px;border-top:1px solid #EEF4F9;vertical-align:top}
+.vt td:nth-child(-n+4),.vt td:nth-child(7){white-space:nowrap}
+.vt tr.vr{cursor:pointer}.vt tr.vr:hover,.vt tr.vr.on{background:#F7FBFE}
+.vt .dim{color:var(--m)}
+.vt button.vtg,.vt button.vip{border:none;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+.vt button.vip{border-bottom:1px dashed var(--m)}
+.vt tr.vd td{background:#F7FBFE;padding:6px 22px 16px}
+.vd ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.vd li{display:flex;gap:14px;align-items:baseline}.vd time{flex:0 0 96px;color:var(--m)}.vd li span{min-width:0;word-break:break-all}.vd small{color:var(--m);margin-left:6px}
+.vsetup pre{margin:0;background:#1E2630;color:#E6F4FC;border-radius:12px;padding:16px;font-size:12px;line-height:1.6;overflow:auto}
 @media (max-width:860px){.app{flex-direction:column}.side{width:auto;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center}.side .lg{padding:0 10px 0 0}.side .who,.side .grow{display:none}.main{padding:20px 14px 60px}}
 </style>
 </head>
@@ -85,6 +107,7 @@ body{background:var(--bg)}
 <div class="app" id="app">
 <aside class="side">
 <div class="lg"><b>가토통신</b><span>관리자</span></div>
+<button type="button" class="m" data-v="visits">접속 기록</button>
 <button type="button" class="m on" data-v="list">블로그 글 목록</button>
 <button type="button" class="m" data-v="editor">블로그 글쓰기</button>
 <button type="button" class="m" data-v="banner">메인 배너 관리</button>
@@ -95,6 +118,34 @@ body{background:var(--bg)}
 <button type="button" class="out" id="logout">로그아웃</button>
 </aside>
 <main class="main">
+
+<section class="view" id="v-visits">
+<div class="vh"><div><h1>접속 기록</h1><span class="note" id="vCount"></span></div></div>
+<div class="card vsetup" id="vSetup" style="display:none;padding:22px"><div style="display:flex;flex-direction:column;gap:12px">
+<strong id="vSetupMsg"></strong>
+<span class="note">Firebase 콘솔 → gato-mobile → Firestore Database → 규칙에서, match /databases/{database}/documents { 바로 아래에 붙여넣고 '게시'를 눌러요. 기존 규칙은 지우지 마세요.</span>
+<pre id="vRules"></pre>
+<button type="button" class="btn" id="vCopy" style="align-self:flex-start">규칙 복사</button></div></div>
+<div class="card vf">
+<label>유입 <select id="vSrc"><option value="">전체 유입</option></select></label>
+<label>기간 <select id="vDays"><option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select></label>
+<input type="text" id="vIp" placeholder="IP 주소 검색">
+<button type="button" class="btn sm dark" id="vReload">새로고침</button>
+<button type="button" class="btn sm dark" id="vCsv">엑셀 다운로드</button>
+<label style="margin-left:auto;font-size:13px"><input type="checkbox" id="vSkip"> 이 브라우저의 내 방문은 기록하지 않기</label>
+</div>
+<div id="vBody" style="display:flex;flex-direction:column;gap:18px">
+<div class="vtiles" id="vTiles"></div>
+<div class="vsum">
+<div class="card"><strong>어디서 들어왔나</strong><div id="vBySrc" style="display:contents"></div></div>
+<div class="card"><strong>많이 누른 버튼 (방문 수)</strong><div id="vByBtn" style="display:contents"></div></div>
+<div class="card"><strong>마지막으로 누른 버튼</strong><div id="vByLast" style="display:contents"></div></div>
+</div>
+<div class="card vtw"><table class="vt"><thead><tr><th>접속 시각 (한국)</th><th>IP 주소</th><th>같은 IP 방문 일수</th><th>유입</th><th>상세 (키워드·사이트)</th><th>첫 페이지</th><th>기기</th><th>마지막으로 누른 버튼</th><th>클릭</th></tr></thead><tbody id="vRows"></tbody></table></div>
+<div style="display:flex;gap:10px;align-items:center"><button type="button" class="sb" id="vPrev">이전</button><span class="note" id="vPage"></span><button type="button" class="sb" id="vNext">다음</button></div>
+<p class="note">줄을 누르면 그 방문의 이동 순서가 펼쳐지고, IP를 누르면 그 IP 기록만 보여요. 앤텔레콤·카카오톡처럼 다른 사이트로 넘어간 뒤의 행동은 알 수 없어요. 90일이 지난 기록은 이 화면을 열 때 자동으로 지워져요.</p>
+</div>
+</section>
 
 <section class="view on" id="v-list">
 <div class="vh"><h1>블로그 글 목록</h1><button type="button" class="btn" id="newPost">새 글 쓰기</button></div>
@@ -189,6 +240,8 @@ body{background:var(--bg)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import * as FS from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { initVisits } from "/assets/admin-visits.js?v=1";
 import { getFirestore, collection, addDoc, getDocs, getDoc, doc, deleteDoc, updateDoc, orderBy, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 const app = initializeApp({apiKey:"AIzaSyDXed9i1ju0Nr8DXqGJZ4WMW8dcnIMP4i8",authDomain:"gato-mobile.firebaseapp.com",projectId:"gato-mobile",storageBucket:"gato-mobile.firebasestorage.app",messagingSenderId:"831742761635",appId:"1:831742761635:web:229a96a262b5b3bd9a3d16"});
@@ -213,6 +266,8 @@ function shrink(file, maxW, maxKB){
     r.readAsDataURL(file); });
 }
 
+const visits = initVisits({ db, auth, fs: FS, esc, toast });
+
 /* ---------- 로그인 ---------- */
 $('lbtn').onclick = async () => { $('lerr').textContent=''; try { await signInWithEmailAndPassword(auth, $('email').value.trim(), $('pw').value); } catch(e){ $('lerr').textContent='이메일이나 비밀번호를 다시 확인해 주세요.'; } };
 $('pw').addEventListener('keydown', e => { if(e.key==='Enter') $('lbtn').click(); });
@@ -225,7 +280,7 @@ onAuthStateChanged(auth, u => {
 
 /* ---------- 메뉴 ---------- */
 function show(v){ document.querySelectorAll('.side .m').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v)); window.scrollTo(0,0); }
-document.querySelectorAll('.side .m').forEach(b => b.onclick = () => { if(b.dataset.v==='editor') newPost(); show(b.dataset.v); });
+document.querySelectorAll('.side .m').forEach(b => b.onclick = () => { if(b.dataset.v==='editor') newPost(); show(b.dataset.v); if(b.dataset.v==='visits') visits.load(); });
 
 /* ---------- 블로그 ---------- */
 const DEFAULT_CATS = ['선불폰','알뜰폰','개통 방법','정지·미납','번호이동','유심·eSIM'];

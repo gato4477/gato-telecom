@@ -1,0 +1,14 @@
+// Firebase 콘솔(gato-mobile) > Firestore Database > 규칙
+// match /databases/{database}/documents { ... } 안쪽에 추가해요. 기존 규칙은 지우지 마세요.
+// 관리자이메일 자리는 관리자 페이지 로그인 이메일로 바꿔요.
+
+    match /visits/{id} {
+      allow create: if id.size() >= 20 && id.size() <= 32
+        && request.resource.data.keys().hasOnly(['startedAt','lastAt','source','detail','ref','landing','device','ip','events'])
+        && request.resource.data.events.size() <= 80;
+      allow update: if request.resource.data.keys().hasOnly(['startedAt','lastAt','source','detail','ref','landing','device','ip','events'])
+        && request.resource.data.events.size() <= 80
+        && (!('startedAt' in resource.data)
+            || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['events','lastAt']));
+      allow read, delete: if request.auth != null && request.auth.token.email == '관리자이메일';
+    }

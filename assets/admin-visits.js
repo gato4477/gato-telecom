@@ -110,7 +110,8 @@ export function initVisits({ db, auth, fs, esc, toast }) {
     try {
       const snap = await getDocs(query(collection(db, 'visits'), where('startedAt', '>=', Timestamp.fromDate(since())), orderBy('startedAt', 'desc'), limit(LIMIT)));
       if (me !== loading) return;
-      all = snap.docs.map(d => summarize(d.id, d.data()));
+      // 가토선불폰은 따로 관리해요. 분리하기 전에 여기에 저장된 선불폰 기록은 보여주지 않아요.
+      all = snap.docs.filter(d => !String(d.data().landing || '').startsWith('prepaid:')).map(d => summarize(d.id, d.data()));
       const cur = $('vSrc').value, srcs = [...new Set(all.map(r => r.source).concat(cur || []))].sort();
       $('vSrc').innerHTML = '<option value="">전체 유입</option>' + srcs.map(s => `<option>${esc(s)}</option>`).join('');
       $('vSrc').value = cur; page = 0;

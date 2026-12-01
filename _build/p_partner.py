@@ -37,8 +37,8 @@ v.poster='/img/partner-hero'+n+'.jpg?v=1';v.muted=true;
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 v.src='/img/partner-hero'+n+'.mp4?v=1';var p=v.play();if(p)p.catch(function(){});})();
 </script>
-<section style="box-sizing: border-box; padding: 72px 20px 0; display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center; background: #ffffff">
-<p style="margin: 0; max-width: 640px; font-size: 20px; line-height: 34px; color: #46525f; word-break: keep-all">KT·LG U+ 개통 전산망과 개인 플랫폼을 드려요. 시작 비용과 수익 방식을 먼저 확인하세요.</p>
+<section style="box-sizing: border-box; padding: clamp(80px, 11vw, 128px) 20px; display: flex; flex-direction: column; align-items: center; gap: 36px; text-align: center; background: #ffffff">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 18px"><h2 style="margin: 0; font-size: clamp(27px, 4.4vw, 48px); line-height: 1.38; font-weight: 800; letter-spacing: -0.02em; color: #1e2630; word-break: keep-all">KT·LG U+ 개통 전산망과<br><span style="color: #256cae">개인 플랫폼</span>을 드려요.</h2><p style="margin: 0; font-size: clamp(16px, 2vw, 20px); line-height: 1.7; color: #5b6774; word-break: keep-all">시작 비용과 수익 방식을 먼저 확인하세요.</p></div>
 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px"><a href="#cost" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 12px; font-size: 17px; font-weight: 700; text-decoration: none; background: #256cae; color: #ffffff">시작 비용 보기</a><a href="#apply" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 12px; font-size: 17px; font-weight: 700; text-decoration: none; background: #ffffff; color: #256cae; border: 1px solid #256cae">제휴 문의하기</a></div>
 </section>
 

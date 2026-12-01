@@ -122,7 +122,7 @@ JS='''<script src="/assets/plans.js?v=1"></script>
 <script>
 (function(){
   /* 예전 주소(#self 등)로 들어오면 새 페이지로 */
-  var hm={'#self':'/open/self','#usim':'/usim','#startup':'/support/contact?topic=partner','#faq':'/faq','#esim':'/esim'};
+  var hm={'#self':'/open/self','#usim':'/usim','#startup':'/partner','#faq':'/faq','#esim':'/esim'};
   if(hm[location.hash]){location.replace(hm[location.hash]);return;}
   var E=gatoEsc;
   /* 요금제 탭 */

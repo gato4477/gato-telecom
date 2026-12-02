@@ -170,16 +170,19 @@ JS='''<script src="/assets/plans.js?v=1"></script>
   slider.addEventListener('mouseenter',stop);slider.addEventListener('mouseleave',start);
   var tx=0;slider.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
   slider.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>45){go(dx<0?1:-1);start();}},{passive:true});
-  build(FALL,false);
+  /* 임시(FALL) 배너는 먼저 그리지 않고, 진짜 배너를 못 불러왔을 때만 보여줘요 */
+  var built=false;ctrl.style.display='none';
+  var fbTimer=setTimeout(function(){if(!built){built=true;build(FALL,false);}},5000);
   (function(){var v=document.getElementById('heroVid');if(!v)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();}else{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}})();
   gatoQuery('banners',{orderBy:'order'}).then(function(rows){
     var t=gatoToday();
     rows=rows.filter(function(b){return b.active!==false&&!(b.startAt&&b.startAt>t)&&!(b.endAt&&b.endAt<t)&&b.imageUrl;});
     var fix=rows.filter(function(b){return b.slot==='fixed';})[0];
     var sl=rows.filter(function(b){return b.slot!=='fixed';});
-    if(sl.length)build(sl,true);
+    clearTimeout(fbTimer);
+    if(sl.length){built=true;build(sl,true);}else if(!built){built=true;build(FALL,false);}
     if(fix){var h=document.getElementById('heroFix');h.className='hero-fix img';h.innerHTML=wrapLink(fix.link,'<img src="'+E(fix.imageUrl)+'" alt="'+E(fix.alt||fix.title||'가토통신')+'">');}
-  }).catch(function(){});
+  }).catch(function(){clearTimeout(fbTimer);if(!built){built=true;build(FALL,false);}});
 
   /* 블로그 최신 3개 */
   var grid=document.getElementById('blogGrid');

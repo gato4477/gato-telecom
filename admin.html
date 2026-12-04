@@ -78,10 +78,10 @@ body{background:var(--bg)}
 .vbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13px}
 .vbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar i{height:8px;background:var(--tint);border-radius:99px;overflow:hidden}.vbar u{display:block;height:100%;background:var(--pri);border-radius:99px}.vbar b{text-align:right}
 .vtw{overflow-x:auto}
-.vt{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
+.vt{width:100%;border-collapse:collapse;font-size:13px;min-width:1280px}
 .vt th{text-align:left;padding:11px 10px;background:#F3F6F9;font-weight:700;white-space:nowrap}
 .vt td{padding:11px 10px;border-top:1px solid #EEF4F9;vertical-align:top}
-.vt td:nth-child(-n+4),.vt td:nth-child(7){white-space:nowrap}
+.vt td:nth-child(-n+6),.vt td:nth-child(9),.vt td:nth-child(n+12){white-space:nowrap}
 .vt tr.vr{cursor:pointer}.vt tr.vr:hover,.vt tr.vr.on{background:#F7FBFE}
 .vt .dim{color:var(--m)}
 .vt button.vtg,.vt button.vip{border:none;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
@@ -128,6 +128,7 @@ body{background:var(--bg)}
 <button type="button" class="btn" id="vCopy" style="align-self:flex-start">규칙 복사</button></div></div>
 <div class="card vf">
 <label>유입 <select id="vSrc"><option value="">전체 유입</option></select></label>
+<label>지역 <select id="vArea"><option value="">전체 지역</option></select></label>
 <label>기간 <select id="vDays"><option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select></label>
 <input type="text" id="vIp" placeholder="IP 주소 검색">
 <button type="button" class="btn sm dark" id="vReload">새로고침</button>
@@ -139,9 +140,11 @@ body{background:var(--bg)}
 <div class="vsum">
 <div class="card"><strong>어디서 들어왔나</strong><div id="vBySrc" style="display:contents"></div></div>
 <div class="card"><strong>많이 누른 버튼 (방문 수)</strong><div id="vByBtn" style="display:contents"></div></div>
+<div class="card"><strong>접속 지역 (추정)</strong><div id="vByArea" style="display:contents"></div></div>
+<div class="card"><strong>머문 시간·스크롤·재방문</strong><div id="vStay" style="display:contents"></div></div>
 <div class="card"><strong>마지막으로 누른 버튼</strong><div id="vByLast" style="display:contents"></div></div>
 </div>
-<div class="card vtw"><table class="vt"><thead><tr><th>접속 시각 (한국)</th><th>IP 주소</th><th>같은 IP 방문 일수</th><th>유입</th><th>상세 (키워드·사이트)</th><th>첫 페이지</th><th>기기</th><th>마지막으로 누른 버튼</th><th>클릭</th></tr></thead><tbody id="vRows"></tbody></table></div>
+<div class="card vtw"><table class="vt"><thead><tr><th>접속 시각 (한국)</th><th>IP 주소</th><th>같은 IP 방문 일수</th><th>지역 (추정)</th><th>방문</th><th>유입</th><th>상세 (키워드·사이트)</th><th>첫 페이지</th><th>기기</th><th>마지막으로 누른 버튼</th><th>클릭</th><th>머문 시간</th><th>스크롤</th></tr></thead><tbody id="vRows"></tbody></table></div>
 <div style="display:flex;gap:10px;align-items:center"><button type="button" class="sb" id="vPrev">이전</button><span class="note" id="vPage"></span><button type="button" class="sb" id="vNext">다음</button></div>
 <p class="note">줄을 누르면 그 방문의 이동 순서가 펼쳐지고, IP를 누르면 그 IP 기록만 보여요. 앤텔레콤·카카오톡처럼 다른 사이트로 넘어간 뒤의 행동은 알 수 없어요. 90일이 지난 기록은 이 화면을 열 때 자동으로 지워져요.</p>
 </div>
@@ -241,7 +244,7 @@ body{background:var(--bg)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import * as FS from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { initVisits } from "/assets/admin-visits.js?v=3";
+import { initVisits } from "/assets/admin-visits.js?v=4";
 import { getFirestore, collection, addDoc, getDocs, getDoc, doc, deleteDoc, updateDoc, orderBy, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 const app = initializeApp({apiKey:"AIzaSyDXed9i1ju0Nr8DXqGJZ4WMW8dcnIMP4i8",authDomain:"gato-mobile.firebaseapp.com",projectId:"gato-mobile",storageBucket:"gato-mobile.firebasestorage.app",messagingSenderId:"831742761635",appId:"1:831742761635:web:229a96a262b5b3bd9a3d16"});

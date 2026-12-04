@@ -10,9 +10,25 @@ const clean = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001F]/g,
 const str = (s, max) => ({ stringValue: clean(s, max) });
 const time = (ms, now) => ({ timestampValue: new Date(Number.isFinite(ms) && Math.abs(now - ms) < 12 * 3600 * 1000 ? ms : now).toISOString() });
 
-function buildWrite(sid, event, meta, ip, now) {
-  const e = { k: str(event.k === 'click' ? 'click' : 'view', 5), t: time(event.t, now), p: str(event.p, 200) };
-  if (event.k === 'click') Object.assign(e, { l: str(event.l, 80), a: str(event.a, 20), h: str(event.h, 300) });
+const num = (n, max) => ({ integerValue: String(Math.max(0, Math.min(max, Math.round(Number(n) || 0)))) });
+const kind = k => k === 'click' || k === 'leave' ? k : 'view';
+
+// IP로 추정한 접속 지역 (Vercel이 알려줘요). 도시 이름은 주소 형식으로 인코딩돼 와요.
+function geoOf(headers) {
+  let city = headers['x-vercel-ip-city'] || ''; try { city = decodeURIComponent(city); } catch (e) {}
+  return { co: clean(headers['x-vercel-ip-country'], 2), rg: clean(headers['x-vercel-ip-country-region'], 3), ct: clean(city, 40) };
+}
+
+// 지역·방문 횟수·머문 시간은 events 안에 담아요. 그래서 Firebase 보안 규칙은 그대로예요.
+function buildWrite(sid, event, meta, ip, now, geo) {
+  const k = kind(event.k);
+  const e = { k: str(k, 5), t: time(event.t, now), p: str(event.p, 200) };
+  if (k === 'view') {
+    if (event.n) e.n = num(event.n, 9999);
+    if (geo && geo.co) Object.assign(e, { co: str(geo.co, 2), rg: str(geo.rg, 3), ct: str(geo.ct, 40) });
+  }
+  if (k === 'leave') Object.assign(e, { id: str(event.id, 12), s: num(event.s, 86400), d: num(event.d, 100) });
+  if (k === 'click') Object.assign(e, { l: str(event.l, 80), a: str(event.a, 20), h: str(event.h, 300) });
   const fields = meta ? {
     startedAt: time(meta.t0, now), source: str(meta.source, 30), detail: str(meta.detail, 120),
     ref: str(meta.ref, 200), landing: str(meta.landing, 200), device: str(meta.device, 10), ip: str(ip, 45)
@@ -54,10 +70,11 @@ module.exports = async (req, res) => {
   hits.push(now); if (recent.size > 5000) recent.clear(); recent.set(ip, hits);
 
   const m = meta && typeof meta === 'object' ? meta : null;
+  const geo = geoOf(req.headers);
   try {
-    let r = await commit(buildWrite(sid, event, m, ip, now));
+    let r = await commit(buildWrite(sid, event, m, ip, now, geo));
     // 이미 저장된 방문의 첫 정보는 바꿀 수 없게 막혀 있어서, 그럴 땐 클릭만 덧붙여요
-    if (r.status === 403 && m) r = await commit(buildWrite(sid, event, null, ip, now));
+    if (r.status === 403 && m) r = await commit(buildWrite(sid, event, null, ip, now, geo));
     if (!r.ok) { console.error('track', r.status, (await r.text()).slice(0, 300)); return res.status(502).json({ ok: false, error: 'store ' + r.status }); }
     return res.status(200).json({ ok: true });
   } catch (e) {
@@ -66,3 +83,4 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.buildWrite = buildWrite;
+module.exports.geoOf = geoOf;

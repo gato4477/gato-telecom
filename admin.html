@@ -312,6 +312,34 @@ function setMode(m){ if(m===mode && m) {} if(m==='h' && mode==='w') $('htm').val
 document.querySelectorAll('.tb .mode').forEach(b => b.onclick = () => setMode(b.dataset.m));
 const content = () => mode==='w' ? $('wys').innerHTML : $('htm').value;
 function insertHTML(h){ if(mode==='h'){ const t=$('htm'); const s=t.selectionStart; t.value=t.value.slice(0,s)+h+t.value.slice(t.selectionEnd); return; } $('wys').focus(); document.execCommand('insertHTML', false, h); }
+/* 본문에 사진 붙여넣기(Ctrl+V)·끌어다 놓기 */
+const imageFiles = dt => Array.from((dt && dt.files) || []).filter(f => /^image\//.test(f.type));
+async function addImages(files, range){
+  const target = mode==='w' ? $('wys') : $('htm'); const start = $('htm').selectionStart;
+  toast('사진을 넣는 중이에요.');
+  try{
+    let h=''; for(const f of files) h += `<p><img src="${await shrink(f,1000,160)}" alt=""></p>`;
+    if(mode==='w'){ target.focus(); if(range && target.contains(range.startContainer)){ const sel=getSelection(); sel.removeAllRanges(); sel.addRange(range); } }
+    else target.setSelectionRange(start, start);
+    insertHTML(h);
+    toast(content().length > 700*1024 ? '사진을 넣었어요. 글 용량이 거의 찼으니 사진을 더 넣기 전에 확인해 주세요.' : '사진을 넣었어요.');
+  }catch(err){ toast(err.message); }
+}
+const caret = () => { const s=getSelection(); return s.rangeCount ? s.getRangeAt(0).cloneRange() : null; };
+['wys','htm'].forEach(id => {
+  $(id).addEventListener('paste', e => {
+    const dt = e.clipboardData, files = imageFiles(dt);
+    if(!files.length || dt.getData('text/plain').trim()) return; // 글을 붙여넣을 때는 원래대로
+    e.preventDefault(); addImages(files, caret());
+  });
+  $(id).addEventListener('dragover', e => { if(Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault(); });
+  $(id).addEventListener('drop', e => {
+    const files = imageFiles(e.dataTransfer);
+    if(files.length){ e.preventDefault(); addImages(files, document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : caret()); return; }
+    if(/<img[^>]+src=["']https?:/i.test(e.dataTransfer.getData('text/html'))){ e.preventDefault(); toast('이 방식은 사진이 깨질 수 있어요. 이미지를 복사한 뒤 Ctrl+V로 붙여넣어 주세요.'); }
+  });
+});
+
 $('tb').onclick = async e => { const b=e.target.closest('button[data-c]'); if(!b) return; const c=b.dataset.c;
   if(mode==='w' && (c==='h2'||c==='h3')){ $('wys').focus(); document.execCommand('formatBlock', false, c); return; }
   if(c==='bold'){ if(mode==='w'){ $('wys').focus(); document.execCommand('bold'); } else insertHTML('<strong></strong>'); return; }

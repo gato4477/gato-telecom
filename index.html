@@ -212,7 +212,7 @@
     cards.innerHTML=HOME[cur].plans.map(function(p){
       return '<article class="pc"><div class="top"><span class="chip'+(p.net==='KT망'?'':' pink')+'">'+E(p.net)+'</span>'+(p.promo?'<span class="chip warn">+10GB 프로모션</span>':'')+'<h3>'+E(p.name)+'</h3></div>'+
       '<div class="sp"><span>데이터 <b>'+E(p.data)+'</b></span><span>통화 '+E(p.call)+'</span><span>문자 '+E(p.sms)+'</span><span>소진 후 '+E(p.qos)+'</span></div>'+
-      '<div class="bt"><span class="price"'+(p.net==='KT망'?'':' style="color:var(--lg)"')+'>월 <strong>'+E(p.price)+'</strong>원</span><span style="display:flex;gap:8px"><a class="btn sm gray" href="/plans/'+(p.net==='KT망'?'kt':'lg')+'">상세보기</a><a class="btn sm '+(p.net==='KT망'?'':'pink')+'" href="'+p.url+'" target="_blank" rel="noopener">가입하기</a></span></div></article>';
+      '<div class="bt"><span class="price"'+(p.net==='KT망'?'':' style="color:var(--lg)"')+'>월 <strong>'+E(p.price)+'</strong>원</span><span style="display:flex;gap:8px"><a class="btn sm gray" href="/plans/'+(p.net==='KT망'?'kt':'lg')+'">상세보기</a><a class="btn sm '+(p.net==='KT망'?'':'pink')+'" href="'+p.url+'">가입하기</a></span></div></article>';
     }).join('');
   }
   tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;drawPlans();});

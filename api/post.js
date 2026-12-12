@@ -109,7 +109,8 @@ module.exports = async (req, res) => {
     return res.status(500).send('<!doctype html><meta charset="utf-8"><p>일시적으로 글을 불러오지 못했어요.</p>');
   }
 
-  const live = posts.filter(p => p.draft !== true);
+  const now = Date.now();
+  const live = posts.filter(p => p.draft !== true && !(p.createdAt && new Date(p.createdAt).getTime() > now));
   const post = live.find(p => slugify(p.title) === slug) || live.find(p => p.id === slug);
 
   if (!post) {

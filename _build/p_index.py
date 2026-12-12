@@ -186,7 +186,7 @@ JS='''<script src="/assets/plans.js?v=1"></script>
 
   /* 블로그 최신 3개 */
   var grid=document.getElementById('blogGrid');
-  gatoQuery('blog',{select:['title','category','createdAt','thumbnail','draft'],orderBy:'createdAt',desc:true,limit:8}).then(function(rows){rows=rows.filter(function(p){return p.title&&p.draft!==true;}).slice(0,4);
+  gatoQuery('blog',{select:['title','category','createdAt','thumbnail','draft'],orderBy:'createdAt',desc:true,limit:8}).then(function(rows){rows=rows.filter(function(p){return p.title&&p.draft!==true&&!(p.createdAt&&new Date(p.createdAt).getTime()>Date.now());}).slice(0,4);
     grid.innerHTML=rows.map(function(p){
       return '<a class="bc" href="/blog/'+encodeURIComponent(gatoSlug(p.title))+'"><div class="th">'+(p.thumbnail?'<img src="'+E(p.thumbnail)+'" alt="" loading="lazy">':E(p.category||'가토 블로그'))+'</div>'+
         (p.category?'<span class="chip" style="align-self:flex-start">'+E(p.category)+'</span>':'')+'<strong>'+E(p.title)+'</strong><span class="d">'+gatoDate(p.createdAt)+'</span></a>';

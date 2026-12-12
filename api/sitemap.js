@@ -23,7 +23,7 @@ export default async function handler(req, res) {
       title: d.fields?.title?.stringValue || '',
       createdAt: d.fields?.createdAt?.timestampValue || null,
       draft: d.fields?.draft?.booleanValue === true
-    })).filter(p => p.title && !p.draft);
+    })).filter(p => p.title && !p.draft && !(p.createdAt && new Date(p.createdAt).getTime() > Date.now()));
   } catch (e) {
     posts = [];
   }

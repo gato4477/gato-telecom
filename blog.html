@@ -80,7 +80,7 @@
   q.oninput=draw;
   catsEl.onclick=function(e){var b=e.target.closest('button');if(!b)return;cat=b.dataset.c;[].forEach.call(catsEl.children,function(x){x.classList.toggle('on',x===b);});draw();};
   gatoQuery('blog',{select:['title','category','createdAt','thumbnail','description','draft'],orderBy:'createdAt',desc:true,limit:300}).then(function(rows){
-    posts=rows.filter(function(p){return p.title&&p.draft!==true;});
+    posts=rows.filter(function(p){return p.title&&p.draft!==true&&!(p.createdAt&&new Date(p.createdAt).getTime()>Date.now());});
     var cs=['전체'];posts.forEach(function(p){if(p.category&&cs.indexOf(p.category)<0)cs.push(p.category);});
     catsEl.innerHTML=cs.length>1?cs.map(function(c){return '<button type="button" class="pill'+(c==='전체'?' on':'')+'" data-c="'+E(c)+'">'+E(c)+'</button>';}).join(''):'';
     draw();

@@ -34,11 +34,18 @@ function unwrap(fields) {
 }
 
 async function fetchPosts() {
-  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/blog?pageSize=300&key=${API_KEY}`;
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('firestore ' + r.status);
-  const j = await r.json();
-  return (j.documents || []).map(d => ({
+  // Firestore는 글이 크면 한 번에 일부만 주므로, 다음 페이지가 없을 때까지 이어서 받습니다.
+  const base = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/blog?pageSize=300&key=${API_KEY}`;
+  const docs = [];
+  let token = '';
+  do {
+    const r = await fetch(token ? `${base}&pageToken=${encodeURIComponent(token)}` : base);
+    if (!r.ok) throw new Error('firestore ' + r.status);
+    const j = await r.json();
+    docs.push(...(j.documents || []));
+    token = j.nextPageToken || '';
+  } while (token);
+  return docs.map(d => ({
     id: d.name.split('/').pop(),
     ...unwrap(d.fields)
   }));

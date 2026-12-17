@@ -16,10 +16,17 @@ function slugify(t) {
 export default async function handler(req, res) {
   let posts = [];
   try {
-    const url = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/blog?pageSize=300&key=${API_KEY}`;
-    const r = await fetch(url);
-    const j = await r.json();
-    posts = (j.documents || []).map(d => ({
+    const base = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/blog?pageSize=300&key=${API_KEY}`;
+    const docs = [];
+    let token = '';
+    do {
+      const r = await fetch(token ? `${base}&pageToken=${encodeURIComponent(token)}` : base);
+      if (!r.ok) throw new Error('firestore ' + r.status);
+      const j = await r.json();
+      docs.push(...(j.documents || []));
+      token = j.nextPageToken || '';
+    } while (token);
+    posts = docs.map(d => ({
       title: d.fields?.title?.stringValue || '',
       createdAt: d.fields?.createdAt?.timestampValue || null,
       draft: d.fields?.draft?.booleanValue === true

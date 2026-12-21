@@ -25,7 +25,9 @@ CSS='''<style>
 .sl-ctrl button.ar{width:32px;height:32px;border-radius:999px;border:none;background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center}
 .sl-ctrl button.dt{border:none;padding:0;height:8px;width:8px;border-radius:999px;background:#fff;opacity:.55}
 .sl-ctrl button.dt.on{width:22px;opacity:1}
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.quick{display:flex;flex-wrap:wrap;gap:20px}
+.quick a:first-child{flex:999 1 560px;min-width:0;box-sizing:border-box}
+.quick a:last-child{flex:1 1 340px;min-width:0;box-sizing:border-box}
 .quick a{display:flex;align-items:center;gap:18px;color:#fff;border-radius:20px;padding:26px 30px}
 .quick a .t{display:flex;flex-direction:column;gap:4px;flex:1 1 auto}
 .quick a strong{font-size:22px;font-weight:700}
@@ -92,11 +94,11 @@ BODY=f'''<main class="wrap" style="padding-top:32px;gap:40px">
 </section>
 
 <section class="quick" aria-label="바로가기">
-<a href="/open/self" style="background:#69BEEE;color:#1E2630">
+<a href="/open/self" style="background:#CF3A6E">
 <span class="t"><strong>개통하기</strong><span class="s">신청서 작성부터 개통까지 온라인으로</span></span>
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
 </a>
-<a href="{KAKAO}" target="_blank" rel="noopener" style="background:var(--pri)">
+<a href="{KAKAO}" target="_blank" rel="noopener" style="background:#FFF4B8;color:#3C2F1E">
 <span class="t"><strong>카톡으로 물어보기</strong><span class="s">카카오톡 채널 '가토'로 바로 연결</span></span>
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
 </a>

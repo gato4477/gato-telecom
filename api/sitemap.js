@@ -45,6 +45,7 @@ export default async function handler(req, res) {
     { loc: `${SITE}/esim`, freq: 'monthly', pri: '0.8' },
     { loc: `${SITE}/faq`, freq: 'monthly', pri: '0.8' },
     { loc: `${SITE}/blog`, freq: 'weekly', pri: '0.8' },
+    { loc: `${SITE}/event`, freq: 'weekly', pri: '0.7' },
     { loc: `${SITE}/support/contact`, freq: 'yearly', pri: '0.5' },
     { loc: `${SITE}/support/center`, freq: 'monthly', pri: '0.6' },
     { loc: `${SITE}/partner`, freq: 'monthly', pri: '0.6' }

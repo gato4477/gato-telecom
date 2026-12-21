@@ -14,6 +14,7 @@
     { "source": "/support/center", "destination": "/center.html" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/partner", "destination": "/partner.html" },
+    { "source": "/event", "destination": "/event.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],

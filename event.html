@@ -39,6 +39,7 @@
 .ev-view h1{margin:0;font-size:26px}
 .ev-imgs img{display:block;width:100%;height:auto}
 .ev-imgs img:not([src]){display:none}
+.ev-html{display:block;width:100%;height:600px;border:0}
 .ev-anim{width:100%;overflow:hidden}
 .ev-anim iframe{display:block;width:1080px;border:0;transform-origin:0 0}
 </style>
@@ -92,6 +93,17 @@ const today = new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const fmt = d => d ? d.replace(/-/g,'.') : '';
 const period = e => e.start||e.end ? fmt(e.start)+' ~ '+fmt(e.end) : '상시 진행';
 const id = new URLSearchParams(location.search).get('id');
+// 관리자에서 넣은 HTML은 격리된 틀(sandbox) 안에서 보여주고, 높이만 전달받아요.
+function custom(v,e,html){
+  v.innerHTML = '<a href="/event">← 이벤트 목록</a><h1>'+esc(e.title)+'</h1><span class="ev-date">'+esc(period(e))+'</span><iframe class="ev-html" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" scrolling="no"></iframe>';
+  const f = v.querySelector('.ev-html');
+  addEventListener('message', m => { if(m.source===f.contentWindow && m.data && m.data.evHeight) f.style.height = m.data.evHeight+'px'; });
+  // 화면보다 넓게 만든 HTML은 폭에 맞춰 줄여요.
+  const fit = '<scr'+'ipt>(()=>{const d=document.documentElement,b=document.body;let last=0;const fit=()=>{d.style.zoom="";b.style.transform="";const w=b.scrollWidth,k=Math.min(1,innerWidth/w);b.style.transformOrigin="0 0";if(k<1)b.style.transform="scale("+k+")";d.style.overflow="hidden";const h=Math.ceil((b.offsetHeight+b.offsetTop*2)*k);if(h!==last){last=h;parent.postMessage({evHeight:h},"*")}};new ResizeObserver(fit).observe(b);addEventListener("resize",fit);addEventListener("load",fit);fit()})()</scr'+'ipt>';
+  const base = '<base target="_top">';
+  const page = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m+base) : base+'<body>'+html;
+  f.srcdoc = page+fit;
+}
 function animated(v,e){
   v.innerHTML = '<a href="/event">← 이벤트 목록</a><h1>'+esc(e.title)+'</h1><span class="ev-date">'+esc(period(e))+'</span><div class="ev-anim"><iframe src="/event-friend.html" title="'+esc(e.title)+'" scrolling="no"></iframe></div>';
   const box = v.querySelector('.ev-anim'), f = box.firstChild;
@@ -104,6 +116,7 @@ async function view(){
     const s = await getDoc(doc(db,'events',id)); const e = s.data();
     if(!e || (e.start && e.start>today)) throw new Error('none');
     document.title = e.title+' | 가토통신';
+    if(e.html){ const h = await getDoc(doc(db,'events',id,'parts','html')); custom(v,e,h.data().html); return; }
     // 친구 소개 이벤트는 이미지 대신 움직이는 화면(event-friend.html)을 보여줘요.
     if(e.title.includes('친구 소개') && e.start==='2026-12-01'){ animated(v,e); return; }
     v.innerHTML = '<a href="/event">← 이벤트 목록</a><h1>'+esc(e.title)+'</h1><span class="ev-date">'+esc(period(e))+'</span><div class="ev-imgs">'+'<img alt="'+esc(e.title)+'">'.repeat(e.parts||0)+'</div>';

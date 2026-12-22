@@ -232,6 +232,7 @@ body{background:var(--bg)}
 <div style="display:flex;gap:12px;flex-wrap:wrap"><label>시작일 <input type="date" id="evStart"></label><label>종료일 <input type="date" id="evEnd"></label></div>
 <label>썸네일 (목록 카드, 권장 1200 × 675, 블로그 썸네일과 같은 16:9) <input type="file" id="evThumb" accept="image/*"></label><img id="evThumbPrev" alt="" style="width:240px;display:none">
 <label>상세 이미지 (긴 이미지 전체) <input type="file" id="evFull" accept="image/*"></label><span class="note" id="evFullInfo"></span>
+<label>상세 화면 HTML (선택 · 움직이는 화면) <input type="file" id="evHtmlFile" accept=".html,.htm,text/html"></label><textarea id="evHtml" rows="8" spellcheck="false" placeholder="HTML 코드를 붙여넣거나 위에서 .html 파일을 골라주세요." style="width:100%;font-family:monospace;font-size:12px"></textarea><span class="note">HTML을 넣으면 상세 이미지 대신 HTML 화면이 보여요. 칸을 비우고 저장하면 다시 이미지가 보여요.</span>
 <div style="display:flex;gap:10px"><button type="button" class="btn" id="evSave">이벤트 등록</button><button type="button" class="sb" id="evReset">새로 쓰기</button></div>
 </div>
 <div class="card" id="evList"></div>
@@ -317,22 +318,27 @@ function sliceImage(file){
 function evThumbShow(v){ evThumbData = v||''; const i=$('evThumbPrev'); i.style.display = v?'':'none'; if(v) i.src=v; }
 $('evThumb').onchange = async e => { const f=e.target.files[0]; if(!f) return; try{ evThumbShow(await shrink(f,720,120)); }catch(err){ toast(err.message); } };
 $('evFull').onchange = async e => { const f=e.target.files[0]; if(!f) return; $('evFullInfo').textContent='이미지를 준비하는 중이에요.'; evParts=null; try{ evParts = await sliceImage(f); $('evFullInfo').textContent='준비됐어요.'; }catch(err){ $('evFullInfo').textContent=err.message; e.target.value=''; } };
-function evReset(){ evEdit=null; evParts=null; ['evTitle','evStart','evEnd','evThumb','evFull'].forEach(i=>$(i).value=''); evThumbShow(''); $('evFullInfo').textContent=''; $('evFormTitle').textContent='이벤트 등록'; $('evSave').textContent='이벤트 등록'; }
+function evReset(){ evEdit=null; evParts=null; ['evTitle','evStart','evEnd','evThumb','evFull','evHtml','evHtmlFile'].forEach(i=>$(i).value=''); evThumbShow(''); $('evFullInfo').textContent=''; $('evFormTitle').textContent='이벤트 등록'; $('evSave').textContent='이벤트 등록'; }
 $('evReset').onclick = evReset;
+$('evHtmlFile').onchange = async e => { const f=e.target.files[0]; if(f) $('evHtml').value = await f.text(); };
 $('evSave').onclick = async () => {
   const title=$('evTitle').value.trim(), start=$('evStart').value, end=$('evEnd').value;
-  if(!title) return toast('제목을 적어주세요.'); if(!evThumbData) return toast('썸네일을 골라주세요.'); if(!evEdit && !evParts) return toast('상세 이미지를 골라주세요.');
+  if(!title) return toast('제목을 적어주세요.'); if(!evThumbData) return toast('썸네일을 골라주세요.'); const html=$('evHtml').value.trim();
+  if(!html && !evParts && !(evEdit && evEdit.parts)) return toast('상세 이미지나 HTML을 넣어주세요.');
+  if(new Blob([html]).size > 900*1024) return toast('HTML이 너무 커요. 안에 넣은 이미지를 줄여주세요.');
   if(start && end && end < start) return toast('종료일이 시작일보다 빨라요.');
   $('evSave').disabled=true;
   try{
     const ref = evEdit ? doc(db,'events',evEdit.id) : doc(collection(db,'events'));
     const batch = FS.writeBatch(db);
-    const count = evParts ? evParts.length : evEdit.parts;
-    batch.set(ref, { title, start, end, thumb:evThumbData, parts:count, createdAt: evEdit ? evEdit.createdAt : new Date().toISOString() });
+    const count = evParts ? evParts.length : (evEdit ? evEdit.parts : 0);
+    batch.set(ref, { title, start, end, thumb:evThumbData, parts:count, html:!!html, createdAt: evEdit ? evEdit.createdAt : new Date().toISOString() });
     if(evParts){
       evParts.forEach((img,i)=>batch.set(doc(db,'events',ref.id,'parts',String(i)), { img }));
       for(let i=count; evEdit && i<evEdit.parts; i++) batch.delete(doc(db,'events',ref.id,'parts',String(i)));
     }
+    if(html) batch.set(doc(db,'events',ref.id,'parts','html'), { html });
+    else if(evEdit && evEdit.html) batch.delete(doc(db,'events',ref.id,'parts','html'));
     await batch.commit();
     toast(evEdit ? '이벤트를 수정했어요.' : '이벤트를 등록했어요.'); evReset(); loadEvents();
   }catch(e){ console.error(e); if(e.code==='permission-denied') evDenied(); toast(e.code==='permission-denied'?'저장 권한이 없어요. 위 안내를 확인해 주세요.':'저장하지 못했어요. 상세 이미지가 너무 크면 나눠서 올려주세요.'); }
@@ -348,9 +354,11 @@ async function loadEvents(){
 }
 $('evList').onclick = async e => {
   const b=e.target.closest('button[data-a]'); if(!b) return; const x=events[+b.dataset.i];
-  if(b.dataset.a==='edit'){ evReset(); evEdit=x; $('evTitle').value=x.title; $('evStart').value=x.start||''; $('evEnd').value=x.end||''; evThumbShow(x.thumb); $('evFullInfo').textContent='상세 이미지는 새로 고를 때만 바뀌어요.'; $('evFormTitle').textContent='이벤트 수정'; $('evSave').textContent='수정 저장'; window.scrollTo(0,0); return; }
+  if(b.dataset.a==='edit'){ evReset(); evEdit=x; $('evTitle').value=x.title; $('evStart').value=x.start||''; $('evEnd').value=x.end||''; evThumbShow(x.thumb); $('evFullInfo').textContent='상세 이미지는 새로 고를 때만 바뀌어요.'; $('evFormTitle').textContent='이벤트 수정'; $('evSave').textContent='수정 저장'; window.scrollTo(0,0);
+    if(x.html){ $('evSave').disabled=true; try{ const s=await FS.getDoc(doc(db,'events',x.id,'parts','html')); if(evEdit===x) $('evHtml').value=s.data().html; $('evSave').disabled=false; }catch(err){ evReset(); $('evSave').disabled=false; toast('HTML을 불러오지 못했어요. 다시 눌러주세요.'); } }
+    return; }
   if(!confirm('이 이벤트를 삭제할까요?')) return;
-  try{ const batch=FS.writeBatch(db); for(let i=0;i<(x.parts||0);i++) batch.delete(doc(db,'events',x.id,'parts',String(i))); batch.delete(doc(db,'events',x.id)); await batch.commit(); loadEvents(); }catch(err){ toast('삭제하지 못했어요.'); }
+  try{ const batch=FS.writeBatch(db); for(let i=0;i<(x.parts||0);i++) batch.delete(doc(db,'events',x.id,'parts',String(i))); if(x.html) batch.delete(doc(db,'events',x.id,'parts','html')); batch.delete(doc(db,'events',x.id)); await batch.commit(); loadEvents(); }catch(err){ toast('삭제하지 못했어요.'); }
 };
 
 const visits = initVisits({ db, auth, fs: FS, esc, toast });

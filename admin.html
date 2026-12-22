@@ -305,7 +305,8 @@ function sliceImage(file){
       for(let y=0; y<h; y+=1200){
         const cv = document.createElement('canvas'); cv.width = w; cv.height = Math.min(1200, h-y);
         const c = cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,cv.width,cv.height); c.drawImage(img, 0, -y, w, h);
-        let q = 0.9, out = cv.toDataURL('image/jpeg', q); while(out.length > 700*1024 && q > 0.4){ q -= 0.08; out = cv.toDataURL('image/jpeg', q); }
+        const type = cv.toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+        let q = 0.85, out = cv.toDataURL(type, q); while(out.length > 300*1024 && q > 0.5){ q -= 0.07; out = cv.toDataURL(type, q); }
         parts.push(out);
       }
       URL.revokeObjectURL(url); res(parts);
@@ -314,7 +315,7 @@ function sliceImage(file){
   });
 }
 function evThumbShow(v){ evThumbData = v||''; const i=$('evThumbPrev'); i.style.display = v?'':'none'; if(v) i.src=v; }
-$('evThumb').onchange = async e => { const f=e.target.files[0]; if(!f) return; try{ evThumbShow(await shrink(f,900,250)); }catch(err){ toast(err.message); } };
+$('evThumb').onchange = async e => { const f=e.target.files[0]; if(!f) return; try{ evThumbShow(await shrink(f,720,120)); }catch(err){ toast(err.message); } };
 $('evFull').onchange = async e => { const f=e.target.files[0]; if(!f) return; $('evFullInfo').textContent='이미지를 준비하는 중이에요.'; evParts=null; try{ evParts = await sliceImage(f); $('evFullInfo').textContent='준비됐어요.'; }catch(err){ $('evFullInfo').textContent=err.message; e.target.value=''; } };
 function evReset(){ evEdit=null; evParts=null; ['evTitle','evStart','evEnd','evThumb','evFull'].forEach(i=>$(i).value=''); evThumbShow(''); $('evFullInfo').textContent=''; $('evFormTitle').textContent='이벤트 등록'; $('evSave').textContent='이벤트 등록'; }
 $('evReset').onclick = evReset;

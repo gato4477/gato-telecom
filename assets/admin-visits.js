@@ -43,8 +43,8 @@ export function goalOf(h) {
   if (h === 'tel:') return '전화';
   return '';
 }
-const PAGES = { '/': '메인', '/open/self': '셀프개통', '/plans': 'KT 요금제', '/plans/kt': 'KT 요금제', '/plans/lg': 'LG 요금제', '/plans/prepaid': '선불요금제', '/usim': '유심구매', '/esim': 'eSIM', '/faq': '자주 묻는 질문', '/blog': '블로그 목록', '/support/contact': '1:1 문의', '/support/center': '센터 안내', '/privacy': '개인정보처리방침' };
-export const pageName = p => { p = (p || '/').replace(/\.html$/, '').replace(/^\/index$/, '/') || '/'; if (p === '/open-self') p = '/open/self'; if (p.startsWith('/plans-')) p = p.replace('-', '/'); return PAGES[p] || (p.startsWith('/blog/') ? '블로그 · ' + p.slice(6).replace(/-/g, ' ') : p); };
+const PAGES = { '/': '메인', '/open/self': '셀프개통', '/plans': 'KT 요금제', '/plans/kt': 'KT 요금제', '/plans/lg': 'LG 요금제', '/plans/prepaid': '선불요금제', '/usim': '유심구매', '/esim': 'eSIM', '/faq': '자주 묻는 질문', '/blog': '블로그 목록', '/support/contact': '1:1 문의', '/support/center': '센터 안내', '/privacy': '개인정보처리방침', '/event': '이벤트 목록' };
+export const pageName = p => { p = (p || '/').replace(/\.html$/, '').replace(/^\/index$/, '/') || '/'; if (p === '/open-self') p = '/open/self'; if (p.startsWith('/plans-')) p = p.replace('-', '/'); return PAGES[p] || (p.startsWith('/event/') ? '이벤트 상세' : p.startsWith('/blog/') ? '블로그 · ' + p.slice(6).replace(/-/g, ' ') : p); };
 
 const dayKST = d => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 const timeKST = d => d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -162,6 +162,14 @@ export function initVisits({ db, auth, fs, esc, toast }) {
     }
   }
 
+  /* 글·이벤트별 조회수: 최근 90일, 같은 방문에서 여러 번 열어도 1번 */
+  let viewing = null;
+  const views = () => viewing || (viewing = getDocs(query(collection(db, 'visits'), where('startedAt', '>=', Timestamp.fromDate(new Date(Date.now() - KEEP_DAYS * 864e5))), orderBy('startedAt', 'desc'), limit(5000))).then(snap => {
+    const m = new Map();
+    snap.docs.forEach(d => new Set((d.data().events || []).filter(e => e.k === 'view').map(e => String(e.p).normalize())).forEach(p => m.set(p, (m.get(p) || 0) + 1)));
+    return m;
+  }).catch(e => { viewing = null; throw e; }));
+
   $('vDays').onchange = load; $('vReload').onclick = load;
   $('vSrc').onchange = $('vArea').onchange = () => { page = 0; draw(); };
   $('vIp').oninput = () => { page = 0; draw(); };
@@ -179,5 +187,5 @@ export function initVisits({ db, auth, fs, esc, toast }) {
   const skip = $('vSkip');
   try { if (localStorage.getItem('gato_notrack') === null) localStorage.setItem('gato_notrack', '1'); skip.checked = localStorage.getItem('gato_notrack') === '1'; } catch (e) {}
   skip.onchange = () => { try { localStorage.setItem('gato_notrack', skip.checked ? '1' : '0'); toast(skip.checked ? '이 브라우저 방문은 기록하지 않아요.' : '이 브라우저 방문도 기록해요.'); } catch (e) {} };
-  return { load };
+  return { load, views };
 }

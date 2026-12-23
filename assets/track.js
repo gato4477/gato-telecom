@@ -51,6 +51,13 @@
     return out('직접 방문 / 정보 없음', '');
   }
 
+  /* 이벤트 상세(/event?id=…)는 어떤 이벤트인지 구분해서 남겨요 */
+  function page() {
+    var p = dec(location.pathname), id = new URLSearchParams(location.search).get('id');
+    if (id && /^\/event(\.html)?$/.test(p)) p = '/event/' + id;
+    return cut(p, 200);
+  }
+
   var now = Date.now(), s = source(), v = null;
   try { v = JSON.parse(get(KEY) || 'null'); } catch (e) {}
   /* 이 브라우저에서 몇 번째 방문인지 (마지막 방문 뒤 90일이 지나면 처음부터) */
@@ -64,7 +71,7 @@
   if (!v || !v.id || now - v.last > IDLE || (s.external && s.key !== v.key)) {
     var had = !!(v && v.id);
     v = { id: newId(), nv: countVisit(had), last: now, n: 0, ok: false, key: s.key, meta: {
-      t0: now, source: s.src, detail: s.detail, ref: s.ref, landing: cut(dec(location.pathname), 200),
+      t0: now, source: s.src, detail: s.detail, ref: s.ref, landing: page(),
       device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? '모바일' : 'PC' } };
   }
   function save() { set(KEY, JSON.stringify(v)); }
@@ -85,7 +92,7 @@
     } catch (e) {}
   }
 
-  send({ k: 'view', p: cut(dec(location.pathname), 200), t: now, n: v.nv || 0 });
+  send({ k: 'view', p: page(), t: now, n: v.nv || 0 });
 
   /* ---------- 머문 시간·스크롤 ---------- */
   /* 화면을 실제로 보고 있던 시간과 가장 많이 내려본 위치를, 화면을 벗어날 때 보내요 */
@@ -100,7 +107,7 @@
     var s = Math.round(seen / 1000);
     if (leaves >= 5 || (s - sent.s < 3 && deep - sent.d < 10)) return;
     sent = { s: s, d: deep }; leaves++;
-    send({ k: 'leave', p: cut(dec(location.pathname), 200), t: Date.now(), id: pv, s: s, d: deep });
+    send({ k: 'leave', p: page(), t: Date.now(), id: pv, s: s, d: deep });
   }
   window.addEventListener('scroll', measure, { passive: true });
   window.addEventListener('load', measure);
@@ -139,7 +146,7 @@
     if (el.tagName === 'A') {
       try { var u = new URL(el.href, location.href); href = /^https?:$/.test(u.protocol) ? (u.origin === location.origin ? dec(u.pathname) : u.origin + u.pathname) : u.protocol; } catch (x) {}
     }
-    send({ k: 'click', p: cut(dec(location.pathname), 200), l: label(el), a: area(el), h: cut(href, 300), t: Date.now() });
+    send({ k: 'click', p: page(), l: label(el), a: area(el), h: cut(href, 300), t: Date.now() });
   }
   document.addEventListener('click', onClick, true);
   document.addEventListener('auxclick', onClick, true);

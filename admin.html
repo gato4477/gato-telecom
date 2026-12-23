@@ -261,7 +261,7 @@ body{background:var(--bg)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import * as FS from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { initVisits } from "/assets/admin-visits.js?v=5";
+import { initVisits } from "/assets/admin-visits.js?v=6";
 import { Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getFirestore, collection, addDoc, getDocs, getDoc, doc, deleteDoc, updateDoc, orderBy, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -351,7 +351,8 @@ async function loadEvents(){
     const snap = await getDocs(collection(db,'events'));
     events = snap.docs.map(d=>({ id:d.id, ...d.data() })).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
     $('evSetup').style.display='none';
-    $('evList').innerHTML = events.length ? events.map((x,i)=>`<div class="bn"><img src="${esc(x.thumb||'/apple-touch-icon.png')}" alt=""><div class="tx"><strong>${x.draft?'[임시저장] ':''}${esc(x.title)}</strong><span>${esc(x.start||'')} ~ ${esc(x.end||'')}</span></div><button type="button" class="sb" data-a="edit" data-i="${i}">수정</button><button type="button" class="sb del" data-a="del" data-i="${i}">삭제</button></div>`).join('') : '<p class="note" style="padding:20px">등록된 이벤트가 없어요.</p>';
+    $('evList').innerHTML = events.length ? events.map((x,i)=>`<div class="bn"><img src="${esc(x.thumb||'/apple-touch-icon.png')}" alt=""><div class="tx"><strong>${x.draft?'[임시저장] ':''}${esc(x.title)}</strong><span>${esc(x.start||'')} ~ ${esc(x.end||'')}</span>${x.draft?'':`<span data-views="/event/${esc(x.id)}"></span>`}</div><button type="button" class="sb" data-a="edit" data-i="${i}">수정</button><button type="button" class="sb del" data-a="del" data-i="${i}">삭제</button></div>`).join('') : '<p class="note" style="padding:20px">등록된 이벤트가 없어요.</p>';
+    showViews();
   }catch(e){ console.error(e); if(e.code==='permission-denied') evDenied(); $('evList').innerHTML='<p class="note" style="padding:20px">이벤트를 불러오지 못했어요.</p>'; }
 }
 $('evList').onclick = async e => {
@@ -382,12 +383,20 @@ document.querySelectorAll('.side .m').forEach(b => b.onclick = () => { if(b.data
 /* ---------- 블로그 ---------- */
 const DEFAULT_CATS = ['선불폰','알뜰폰','개통 방법','정지·미납','번호이동','유심·eSIM'];
 let posts = [], cats = DEFAULT_CATS.slice(), ed = { id:null, cat:'', thumb:'' }, mode='w';
+/* 글·이벤트 옆 조회수 (관리자에게만 보여요) */
+async function showViews(){
+  try{
+    const m = await visits.views();
+    document.querySelectorAll('[data-views]').forEach(el => el.textContent = '조회 ' + (m.get(el.dataset.views.normalize()) || 0));
+  }catch(e){ console.error(e); }
+}
 async function loadPosts(){
   try{
     const snap = await getDocs(query(collection(db,'blog'), orderBy('createdAt','desc')));
     posts = snap.docs.map(d => ({ id:d.id, ...d.data() }));
     posts.forEach(p => { if(p.category && !cats.includes(p.category)) cats.push(p.category); });
-    $('postList').innerHTML = posts.length ? posts.map(p => `<div class="row"><span class="st ${p.draft||isSched(p)?'dr':'pub'}">${p.draft?'임시저장':isSched(p)?'예약':'발행'}</span>${p.category?`<span class="chip">${esc(p.category)}</span>`:''}<span class="tt">${esc(p.title)}</span><span class="dd">${fmt(p.createdAt)}</span><button type="button" class="sb" data-e="${p.id}">수정</button>${p.draft||isSched(p)?'':`<a class="sb" style="display:inline-flex;align-items:center" href="/blog/${encodeURIComponent(slugify(p.title))}" target="_blank" rel="noopener">보기</a>`}</div>`).join('') : '<p class="note" style="padding:20px">아직 글이 없어요.</p>';
+    $('postList').innerHTML = posts.length ? posts.map(p => `<div class="row"><span class="st ${p.draft||isSched(p)?'dr':'pub'}">${p.draft?'임시저장':isSched(p)?'예약':'발행'}</span>${p.category?`<span class="chip">${esc(p.category)}</span>`:''}<span class="tt">${esc(p.title)}</span><span class="dd">${fmt(p.createdAt)}</span>${p.draft||isSched(p)?'':`<span class="dd" data-views="/blog/${esc(slugify(p.title))}"></span>`}<button type="button" class="sb" data-e="${p.id}">수정</button>${p.draft||isSched(p)?'':`<a class="sb" style="display:inline-flex;align-items:center" href="/blog/${encodeURIComponent(slugify(p.title))}" target="_blank" rel="noopener">보기</a>`}</div>`).join('') : '<p class="note" style="padding:20px">아직 글이 없어요.</p>';
+    showViews();
   } catch(e){ console.error(e); $('postList').innerHTML = '<p class="note" style="padding:20px">글을 불러오지 못했어요.</p>'; }
 }
 $('postList').onclick = e => { const b = e.target.closest('button[data-e]'); if(!b) return; openPost(posts.find(p=>p.id===b.dataset.e)); };

@@ -114,7 +114,7 @@ async function view(){
   $('evList').hidden = true; const v = $('evView'); v.hidden = false;
   try{
     const s = await getDoc(doc(db,'events',id)); const e = s.data();
-    if(!e || (e.start && e.start>today)) throw new Error('none');
+    if(!e || e.draft || (e.start && e.start>today)) throw new Error('none');
     document.title = e.title+' | 가토통신';
     if(e.html){ const h = await getDoc(doc(db,'events',id,'parts','html')); custom(v,e,h.data().html); return; }
     // 친구 소개 이벤트는 이미지 대신 움직이는 화면(event-friend.html)을 보여줘요.
@@ -127,7 +127,7 @@ async function view(){
 }
 let all = [], tab = 'now';
 function draw(){
-  const list = all.filter(e => !(e.start && e.start>today) && ((e.end && e.end<today) === (tab==='past')));
+  const list = all.filter(e => !e.draft && !(e.start && e.start>today) && ((e.end && e.end<today) === (tab==='past')));
   $('evGrid').innerHTML = list.map(e => '<a class="bk" href="/event?id='+encodeURIComponent(e.id)+'"><div class="th"><img src="'+esc(e.thumb)+'" alt=""></div><div class="bd"><strong>'+esc(e.title)+'</strong><span class="ev-date">'+esc(period(e))+'</span></div></a>').join('');
   $('evMsg').textContent = list.length ? '' : (tab==='past' ? '지난 이벤트가 없어요.' : '지금 진행 중인 이벤트가 없어요.');
 }

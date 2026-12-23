@@ -130,7 +130,7 @@ body{background:var(--bg)}
 <div class="card vf">
 <label>유입 <select id="vSrc"><option value="">전체 유입</option></select></label>
 <label>지역 <select id="vArea"><option value="">전체 지역</option></select></label>
-<label>기간 <select id="vDays"><option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select></label>
+<label>기간 <select id="vDays"><option value="1">오늘</option><option value="yesterday">어제</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select></label>
 <input type="text" id="vIp" placeholder="IP 주소 검색">
 <button type="button" class="btn sm dark" id="vReload">새로고침</button>
 <button type="button" class="btn sm dark" id="vCsv">엑셀 다운로드</button>
@@ -261,7 +261,7 @@ body{background:var(--bg)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import * as FS from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { initVisits } from "/assets/admin-visits.js?v=4";
+import { initVisits } from "/assets/admin-visits.js?v=5";
 import { Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getFirestore, collection, addDoc, getDocs, getDoc, doc, deleteDoc, updateDoc, orderBy, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";

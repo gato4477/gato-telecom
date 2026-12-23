@@ -72,7 +72,13 @@ export function initVisits({ db, auth, fs, esc, toast }) {
   const { collection, query, where, orderBy, limit, getDocs, deleteDoc, doc, Timestamp } = fs;
   let all = [], page = 0, open = new Set(), loading = 0;
 
-  const since = () => { const n = Number($('vDays').value); const start = new Date(dayKST(new Date()) + 'T00:00:00+09:00'); return new Date(start.getTime() - (n - 1) * 864e5); };
+  /* 한국 시각 0시 기준. '어제'는 어제 0시부터 오늘 0시 전까지예요. */
+  const range = () => {
+    const v = $('vDays').value, start = new Date(dayKST(new Date()) + 'T00:00:00+09:00').getTime();
+    const at = ms => Timestamp.fromDate(new Date(ms));
+    if (v === 'yesterday') return [where('startedAt', '>=', at(start - 864e5)), where('startedAt', '<', at(start))];
+    return [where('startedAt', '>=', at(start - (Number(v) - 1) * 864e5))];
+  };
   const filtered = () => { const s = $('vSrc').value, ip = $('vIp').value.trim(); const a = $('vArea').value; return all.filter(r => (!s || r.source === s) && (!a || r.region.area === a) && (!ip || r.ip.includes(ip))); };
 
   function draw() {
@@ -135,7 +141,7 @@ export function initVisits({ db, auth, fs, esc, toast }) {
     const me = ++loading;
     $('vCount').textContent = '불러오는 중…';
     try {
-      const snap = await getDocs(query(collection(db, 'visits'), where('startedAt', '>=', Timestamp.fromDate(since())), orderBy('startedAt', 'desc'), limit(LIMIT)));
+      const snap = await getDocs(query(collection(db, 'visits'), ...range(), orderBy('startedAt', 'desc'), limit(LIMIT)));
       if (me !== loading) return;
       // 가토선불폰은 따로 관리해요. 분리하기 전에 여기에 저장된 선불폰 기록은 보여주지 않아요.
       all = snap.docs.filter(d => !String(d.data().landing || '').startsWith('prepaid:')).map(d => summarize(d.id, d.data()));

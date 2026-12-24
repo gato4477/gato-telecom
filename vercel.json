@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/", "has": [ { "type": "host", "value": "www.gatomobile.kr" } ], "destination": "https://gatomobile.kr/", "permanent": true },
+    { "source": "/:path*", "has": [ { "type": "host", "value": "www.gatomobile.kr" } ], "destination": "https://gatomobile.kr/:path*", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/open/self", "destination": "/open-self.html" },
     { "source": "/plans", "destination": "/plans-kt.html" },

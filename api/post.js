@@ -105,6 +105,33 @@ function makeSummary(body) {
   return text.slice(0, 155);
 }
 
+// 제목이 닮은 정도로 '함께 읽으면 좋은 글' 3개를 고릅니다. 글이 늘어나면 자동으로 반영됩니다.
+function titlePairs(t) {
+  // 거의 모든 제목에 들어가는 말은 빼야 주제가 비교됩니다.
+  const words = String(t || '').replace(/알뜰폰|선불폰|휴대폰|핸드폰|방법|정리/g, ' ')
+    .split(/[^\uAC00-\uD7A3a-zA-Z0-9]+/);
+  const set = new Set();
+  for (const w of words) for (let i = 0; i + 2 <= w.length; i++) set.add(w.slice(i, i + 2).toLowerCase());
+  return set;
+}
+
+function relatedPosts(post, live, count = 3) {
+  const mine = titlePairs(post.title);
+  return live
+    .filter(p => p.id !== post.id && p.title && slugify(p.title) !== slugify(post.title))
+    .map(p => {
+      const other = titlePairs(p.title);
+      let same = 0;
+      for (const x of other) if (mine.has(x)) same++;
+      const score = same / Math.sqrt((mine.size || 1) * (other.size || 1))
+        + (post.category && p.category === post.category ? 0.15 : 0);
+      return { p, score };
+    })
+    .sort((a, b) => b.score - a.score || String(b.p.createdAt || '').localeCompare(String(a.p.createdAt || '')))
+    .slice(0, count)
+    .map(x => x.p);
+}
+
 module.exports = async (req, res) => {
   const slug = decodeURIComponent(req.query.slug || '');
 
@@ -131,6 +158,7 @@ module.exports = async (req, res) => {
   }
 
   const { styles, body } = splitContent(post.content);
+  const related = relatedPosts(post, live);
   const summary = (post.description || '').trim().slice(0, 155) || makeSummary(body);
   const url = `${SITE}/blog/${encodeURIComponent(slugify(post.title))}`;
   const published = post.createdAt || new Date().toISOString();
@@ -192,6 +220,9 @@ ${JSON.stringify(schema, null, 2)}
 .post-body table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px;display:block;overflow-x:auto}
 .post-body th,.post-body td{border:1px solid #D7ECF9;padding:10px 12px;text-align:left}
 .post-body th{background:#EEF8FE;font-weight:700}
+.rel{margin-top:36px}
+.rel h2{font-size:18px;font-weight:800;margin:0 0 12px}
+.rel a{display:block;padding:14px 18px;margin-bottom:8px;background:#fff;border:1px solid #D7ECF9;border-radius:14px;font-size:15px;font-weight:700;line-height:1.5}
 .cta{margin-top:36px;padding:26px;background:#E6F4FC;border-radius:18px;text-align:center}
 .cta p{margin:6px 0 14px;font-size:14px;color:#4F6577}
 @media(max-width:700px){.post-head h1{font-size:23px}.post-body{padding:20px 16px;border-radius:16px}}
@@ -227,6 +258,7 @@ html,body{max-width:none !important;width:auto !important;margin:0 !important;pa
 ${body}
     </div>
   </article>
+  ${related.length ? `<nav class="rel" aria-label="함께 읽으면 좋은 글"><h2>함께 읽으면 좋은 글</h2>${related.map(p => `<a href="/blog/${encodeURIComponent(slugify(p.title))}">${esc(p.title)}</a>`).join('')}</nav>` : ''}
   <div class="cta">
     <strong style="font-size:18px">알뜰폰·선불폰 개통이 필요하세요?</strong>
     <p>신규 개통 매일 08:00~21:50 · 셀프개통으로 집에서 바로 가능해요</p>

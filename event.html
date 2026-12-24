@@ -34,6 +34,10 @@
 #evList{display:flex;flex-direction:column;gap:28px}
 #evList[hidden],.ev-view[hidden]{display:none}
 .ev-date{color:#5B6774;font-size:14px}
+.bk.soon{cursor:default}
+.bk.soon:hover{transform:none;box-shadow:none}
+.bk.soon .th{position:relative}
+.bk.soon .th::after{content:attr(data-soon);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:pre;text-align:center;line-height:1.5;background:rgba(20,28,38,.55);color:rgba(255,255,255,.88);font-size:26px;font-weight:900;letter-spacing:.06em}
 .ev-msg{text-align:center;color:#5B6774;padding:60px 0}
 .ev-view{max-width:860px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .ev-view h1{margin:0;font-size:26px}
@@ -127,8 +131,15 @@ async function view(){
 }
 let all = [], tab = 'now';
 function draw(){
-  const list = all.filter(e => !e.draft && !(e.start && e.start>today) && ((e.end && e.end<today) === (tab==='past')));
-  $('evGrid').innerHTML = list.map(e => '<a class="bk" href="/event?id='+encodeURIComponent(e.id)+'"><div class="th"><img src="'+esc(e.thumb)+'" alt=""></div><div class="bd"><strong>'+esc(e.title)+'</strong><span class="ev-date">'+esc(period(e))+'</span></div></a>').join('');
+  // 시작 전 이벤트는 '진행 중' 탭 뒤쪽에 COMING SOON으로 덮어서 보여주고, 시작일이 되면 저절로 풀려요.
+  const soon = e => !!e.start && e.start>today;
+  const list = all.filter(e => !e.draft && ((e.end && e.end<today) === (tab==='past'))).sort((a,b) => soon(a)-soon(b));
+  $('evGrid').innerHTML = list.map(e => {
+    const body = '<img src="'+esc(e.thumb)+'" alt=""></div><div class="bd"><strong>'+esc(e.title)+'</strong><span class="ev-date">'+esc(period(e))+'</span></div>';
+    if(!soon(e)) return '<a class="bk" href="/event?id='+encodeURIComponent(e.id)+'"><div class="th">'+body+'</a>';
+    const [,m,d] = e.start.split('-');
+    return '<div class="bk soon"><div class="th" data-soon="COMING SOON&#10;'+Number(m)+'월 '+Number(d)+'일 오픈">'+body+'</div>';
+  }).join('');
   $('evMsg').textContent = list.length ? '' : (tab==='past' ? '지난 이벤트가 없어요.' : '지금 진행 중인 이벤트가 없어요.');
 }
 document.querySelectorAll('#evTabs button').forEach(b => b.onclick = () => { tab=b.dataset.t; document.querySelectorAll('#evTabs button').forEach(x=>x.classList.toggle('on',x===b)); draw(); });

@@ -351,12 +351,27 @@ async function loadEvents(){
     const snap = await getDocs(collection(db,'events'));
     events = snap.docs.map(d=>({ id:d.id, ...d.data() })).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
     $('evSetup').style.display='none';
-    $('evList').innerHTML = events.length ? events.map((x,i)=>`<div class="bn"><img src="${esc(x.thumb||'/apple-touch-icon.png')}" alt=""><div class="tx"><strong>${x.draft?'[임시저장] ':''}${esc(x.title)}</strong><span>${esc(x.start||'')} ~ ${esc(x.end||'')}</span>${x.draft?'':`<span data-views="/event/${esc(x.id)}"></span>`}</div><button type="button" class="sb" data-a="edit" data-i="${i}">수정</button><button type="button" class="sb del" data-a="del" data-i="${i}">삭제</button></div>`).join('') : '<p class="note" style="padding:20px">등록된 이벤트가 없어요.</p>';
+    $('evList').innerHTML = events.length ? events.map((x,i)=>`<div class="bn"><img src="${esc(x.thumb||'/apple-touch-icon.png')}" alt=""><div class="tx"><strong>${x.draft?'[임시저장] ':''}${esc(x.title)}</strong><span>${esc(x.start||'')} ~ ${esc(x.end||'')}</span>${x.draft?'':`<span data-views="/event/${esc(x.id)}"></span>`}</div><button type="button" class="sb" data-a="view" data-i="${i}">내용 보기</button><button type="button" class="sb" data-a="edit" data-i="${i}">수정</button><button type="button" class="sb del" data-a="del" data-i="${i}">삭제</button></div>`).join('') : '<p class="note" style="padding:20px">등록된 이벤트가 없어요.</p>';
     showViews();
   }catch(e){ console.error(e); if(e.code==='permission-denied') evDenied(); $('evList').innerHTML='<p class="note" style="padding:20px">이벤트를 불러오지 못했어요.</p>'; }
 }
+// 시작 전이거나 임시저장한 이벤트도 관리자에서는 상세 내용을 볼 수 있어요.
+async function evPreview(x){
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(20,28,38,.7);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px';
+  box.innerHTML='<button type="button" class="sb" style="flex:none;background:#fff">닫기</button><div style="width:min(460px,100%);flex:1;overflow:auto;background:#fff;border-radius:12px"><p class="note" style="padding:20px">불러오는 중이에요.</p></div>';
+  box.firstChild.onclick=()=>box.remove(); document.body.appendChild(box);
+  const view=box.lastChild, get=k=>FS.getDoc(doc(db,'events',x.id,'parts',k)).then(s=>s.data());
+  try{
+    if(x.html){ const f=document.createElement('iframe'); f.setAttribute('sandbox','allow-scripts'); f.style.cssText='display:block;width:100%;height:100%;border:0'; f.srcdoc=(await get('html')).html; view.replaceChildren(f); return; }
+    const parts=await Promise.all(Array.from({length:x.parts||0},(_,i)=>get(String(i))));
+    view.replaceChildren(...parts.filter(Boolean).map(p=>{ const i=new Image(); i.src=p.img; i.style.cssText='display:block;width:100%'; return i; }));
+    if(!view.children.length) view.innerHTML='<p class="note" style="padding:20px">상세 내용이 없어요.</p>';
+  }catch(err){ view.innerHTML='<p class="note" style="padding:20px">불러오지 못했어요.</p>'; }
+}
 $('evList').onclick = async e => {
   const b=e.target.closest('button[data-a]'); if(!b) return; const x=events[+b.dataset.i];
+  if(b.dataset.a==='view') return evPreview(x);
   if(b.dataset.a==='edit'){ evReset(); evEdit=x; $('evTitle').value=x.title; $('evStart').value=x.start||''; $('evEnd').value=x.end||''; evThumbShow(x.thumb); $('evFullInfo').textContent='상세 이미지는 새로 고를 때만 바뀌어요.'; $('evFormTitle').textContent=x.draft?'임시저장한 이벤트':'이벤트 수정'; $('evSave').textContent=x.draft?'이벤트 등록':'수정 저장'; $('evDraft').style.display=x.draft?'':'none'; window.scrollTo(0,0);
     if(x.html){ $('evSave').disabled=$('evDraft').disabled=true; try{ const s=await FS.getDoc(doc(db,'events',x.id,'parts','html')); if(evEdit===x) $('evHtml').value=s.data().html; $('evSave').disabled=$('evDraft').disabled=false; }catch(err){ evReset(); $('evSave').disabled=$('evDraft').disabled=false; toast('HTML을 불러오지 못했어요. 다시 눌러주세요.'); } }
     return; }

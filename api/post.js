@@ -147,6 +147,15 @@ module.exports = async (req, res) => {
   const live = posts.filter(p => p.draft !== true && !(p.createdAt && new Date(p.createdAt).getTime() > now));
   const post = live.find(p => slugify(p.title) === slug) || live.find(p => p.id === slug);
 
+  // 제목을 바꿔 주소가 달라진 글은 새 주소로 보냄
+  const MOVED = {
+    '알뜰폰-장점과-단점-바꾸기-전-꼭-알아둘-차이-총정리': '알뜰폰-장점과-단점-바꾸기-전-꼭-알아둘-차이'
+  };
+  if (!post && MOVED[slug] && live.some(p => slugify(p.title) === MOVED[slug])) {
+    res.setHeader('Location', '/blog/' + encodeURIComponent(MOVED[slug]));
+    return res.status(301).end();
+  }
+
   if (!post) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.status(404).send(

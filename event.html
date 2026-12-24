@@ -137,8 +137,7 @@ function draw(){
   $('evGrid').innerHTML = list.map(e => {
     const body = '<img src="'+esc(e.thumb)+'" alt=""></div><div class="bd"><strong>'+esc(e.title)+'</strong><span class="ev-date">'+esc(period(e))+'</span></div>';
     if(!soon(e)) return '<a class="bk" href="/event?id='+encodeURIComponent(e.id)+'"><div class="th">'+body+'</a>';
-    const [,m,d] = e.start.split('-');
-    return '<div class="bk soon"><div class="th" data-soon="COMING SOON&#10;'+Number(m)+'월 '+Number(d)+'일 오픈">'+body+'</div>';
+    return '<div class="bk soon"><div class="th" data-soon="COMING SOON">'+body+'</div>';
   }).join('');
   $('evMsg').textContent = list.length ? '' : (tab==='past' ? '지난 이벤트가 없어요.' : '지금 진행 중인 이벤트가 없어요.');
 }

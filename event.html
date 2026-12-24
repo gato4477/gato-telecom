@@ -133,7 +133,7 @@ let all = [], tab = 'now';
 function draw(){
   // 시작 전 이벤트는 '진행 중' 탭 뒤쪽에 COMING SOON으로 덮어서 보여주고, 시작일이 되면 저절로 풀려요.
   const soon = e => !!e.start && e.start>today;
-  const list = all.filter(e => !e.draft && ((e.end && e.end<today) === (tab==='past'))).sort((a,b) => soon(a)-soon(b));
+  const list = all.filter(e => !e.draft && (!!(e.end && e.end<today) === (tab==='past'))).sort((a,b) => soon(a)-soon(b));
   $('evGrid').innerHTML = list.map(e => {
     const body = '<img src="'+esc(e.thumb)+'" alt=""></div><div class="bd"><strong>'+esc(e.title)+'</strong><span class="ev-date">'+esc(period(e))+'</span></div>';
     if(!soon(e)) return '<a class="bk" href="/event?id='+encodeURIComponent(e.id)+'"><div class="th">'+body+'</a>';

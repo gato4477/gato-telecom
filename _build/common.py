@@ -31,9 +31,13 @@ def head(title,desc,path,extra='',noindex=False):
 <meta name="description" content="{d}">
 {rob}<link rel="canonical" href="{SITE}{path}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{t}">
-<meta property="og:description" content="{d}">
+<meta property="og:title" content="{'가토통신' if path=='/' else t}">
+<meta property="og:description" content="{'통신비 절약의 시작, 가토통신! 요금제 비교부터 개통까지 한 번에' if path=='/' else d}">
 <meta property="og:url" content="{SITE}{path}">
+<meta property="og:image" content="{SITE}/img/og-gatomobile.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="google-site-verification" content="yLwtQOQErWNIXvJmKw1kyLiD2Ziu1ZuJN_QYxwgAYUA">
 <meta name="naver-site-verification" content="f23fe941fa9c2d49aa4082228a56eeedf35ce1ce">
 <link rel="icon" href="/favicon.ico">

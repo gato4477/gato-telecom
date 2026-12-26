@@ -202,7 +202,7 @@ module.exports = async (req, res) => {
 <meta property="og:title" content="${esc(post.title)}">
 <meta property="og:description" content="${esc(summary)}">
 <meta property="og:url" content="${esc(url)}">
-${post.thumbnail && /^https?:/.test(post.thumbnail) ? `<meta property="og:image" content="${esc(post.thumbnail)}">` : ''}
+<meta property="og:image" content="${esc(post.thumbnail && /^https?:/.test(post.thumbnail) ? post.thumbnail : 'https://gatomobile.kr/img/og-gatomobile.jpg')}">
 <link rel="canonical" href="${esc(url)}">
 <meta name="google-site-verification" content="yLwtQOQErWNIXvJmKw1kyLiD2Ziu1ZuJN_QYxwgAYUA">
 <meta name="naver-site-verification" content="f23fe941fa9c2d49aa4082228a56eeedf35ce1ce">

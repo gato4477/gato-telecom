@@ -19,6 +19,9 @@
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/partner", "destination": "/partner.html" },
     { "source": "/event", "destination": "/event.html" },
+    { "source": "/en", "destination": "/en.html" },
+    { "source": "/zh", "destination": "/zh.html" },
+    { "source": "/vi", "destination": "/vi.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>가토통신 - KT·LG U+ 알뜰폰 셀프개통</title>
+<title>가토통신 - KT·LG U+ 알뜰폰·선불폰 셀프개통</title>
 <meta name="description" content="가토통신 공식 사이트. KT·LG U+ 알뜰폰·선불폰 셀프개통, 요금제 비교, 유심 구매. 상담 010-4316-4477">
 <link rel="canonical" href="https://gatomobile.kr/">
 <meta property="og:type" content="website">
@@ -78,6 +78,14 @@
 .pc .bt{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .price{font-size:15px;color:var(--pri);font-weight:700}
 .price strong{font-size:26px;font-weight:900}
+.pre-h{background:#FFF8E1;border-radius:28px;padding:44px 48px;display:flex;flex-direction:column;gap:22px;word-break:keep-all}
+.pre-h h2{margin:0;font-size:30px;font-weight:900;line-height:1.35;color:#5A4710}
+.pre-h p{margin:0;font-size:16px;line-height:1.7;color:#5F5330}
+.pre-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.prc{background:#fff;border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--t)}
+.prc>strong{font-size:19px;font-weight:900}
+.prc .d{font-size:14px;color:#4B5563}
+@media (max-width:700px){.pre-h{padding:32px 20px;border-radius:22px}.pre-h h2{font-size:25px}.pre-g{grid-template-columns:1fr}}
 .allp{font-size:15px;font-weight:700;color:#fff;white-space:nowrap}
 .allp:hover{color:#C8E2F3}
 .bl-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:24px 0 8px}
@@ -166,6 +174,19 @@
 <div class="ptabs" id="ptabs" role="tablist" aria-label="요금제 분류"></div>
 </div>
 <div class="r"><div class="rh"><a href="/plans/kt" class="allp" id="allp">전체 요금제 보기 ›</a></div><div id="pcards"></div></div>
+</section>
+
+<section class="pre-h" aria-labelledby="preH">
+<h2 id="preH">앤텔레콤 선불폰</h2>
+<p>약정과 위약금 없이 충전해서 쓰는 선불폰이에요. 다른 통신사에 미납 요금이 있어도 개통할 수 있고, KT망과 LG U+망 중에서 고를 수 있어요.</p>
+<div class="pre-g">
+<!--선불요금 시작-->
+<a class="prc" href="/plans/prepaid"><span class="chip">가볍게 쓸 때</span><strong>기본1</strong><span class="d">데이터 300MB · 통화 50분</span><span class="price">월 <strong>12,100</strong>원</span></a>
+<a class="prc" href="/plans/prepaid"><span class="chip">많이 찾는 요금제</span><strong>396 10.3GB</strong><span class="d">데이터 10.3GB · 통화 기본제공</span><span class="price">월 <strong>39,600</strong>원</span></a>
+<a class="prc" href="/plans/prepaid"><span class="chip">데이터 많이 쓸 때</span><strong>770</strong><span class="d">데이터 11GB+매일2GB · 통화 기본제공</span><span class="price">월 <strong>77,000</strong>원</span></a>
+<!--선불요금 끝-->
+</div>
+<a class="btn" style="align-self:flex-start;background:#FFE08A;color:#5A4710" href="/plans/prepaid">선불폰 요금제 모두 보기</a>
 </section>
 
 <section aria-label="블로그" style="display:flex;flex-direction:column;gap:24px">

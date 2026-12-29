@@ -9,3 +9,4 @@
 - `motion/`: 메인 게이지 영상 원본(gauge.html)과 녹화 스크립트
 
 이 폴더는 `.vercelignore`로 배포에서 빠져 있어 사이트에는 올라가지 않아요.
+- 선불 요금을 `assets/plans.js`에서 바꾸면 `node _build/prepaid_table.js`도 실행해 주세요. 선불요금제 페이지 표와 메인 선불폰 구역의 가격이 함께 바뀌어요.

@@ -132,6 +132,14 @@ function relatedPosts(post, live, count = 3) {
     .map(x => x.p);
 }
 
+// 알뜰폰·선불폰 표시. 표시가 없는 예전 글은 그대로 보여요.
+function lineChips(post) {
+  return String(post.line || '').split(',')
+    .filter(x => (x === '알뜰폰' || x === '선불폰') && x !== post.category)
+    .map(x => `<span class="chip" style="${x === '선불폰' ? 'color:#B45309;background:#FEF3E2' : 'color:#17704D;background:#E3F6EC'}">${x}</span>`)
+    .join('');
+}
+
 module.exports = async (req, res) => {
   const slug = decodeURIComponent(req.query.slug || '');
 
@@ -259,7 +267,7 @@ html,body{max-width:none !important;width:auto !important;margin:0 !important;pa
   <a href="/blog" class="back">← 블로그 목록</a>
   <article>
     <header class="post-head">
-      ${post.category ? `<span class="chip" style="align-self:flex-start">${esc(post.category)}</span>` : ''}
+      ${post.category || lineChips(post) ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${post.category ? `<span class="chip">${esc(post.category)}</span>` : ''}${lineChips(post)}</div>` : ''}
       <h1>${esc(post.title)}</h1>
       <div class="post-meta">${esc(dateText)} · 가토통신</div>
     </header>

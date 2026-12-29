@@ -189,6 +189,9 @@ body{background:var(--bg)}
 <div class="card"><strong style="font-size:15px">카테고리</strong>
 <div class="cats" id="cats"></div>
 <div style="display:flex;gap:6px"><input type="text" id="newCat" placeholder="새 카테고리" style="flex:1;min-width:0;height:40px;border:1px solid var(--line2);border-radius:10px;padding:0 12px;font-size:14px"><button type="button" class="btn sm dark" id="addCat">추가</button></div></div>
+<div class="card"><strong style="font-size:15px">알뜰폰·선불폰 표시</strong>
+<div class="cats" id="lines"><button type="button" data-l="알뜰폰" aria-pressed="false">알뜰폰</button><button type="button" data-l="선불폰" aria-pressed="false">선불폰</button></div>
+<span class="note" style="font-size:12px">블로그 목록과 글에 카테고리와 함께 보여요. 둘 다 고르거나 비워둘 수 있어요</span></div>
 <div class="card f"><strong style="font-size:15px">검색 설명 (SEO)</strong>
 <textarea id="desc" rows="3" maxlength="160" placeholder="검색 결과에 보일 한두 줄 요약"></textarea>
 <span class="note" style="font-size:12px">비워두면 본문 첫 문단이 자동으로 들어가요</span></div>
@@ -418,6 +421,9 @@ $('postList').onclick = e => { const b = e.target.closest('button[data-e]'); if(
 $('newPost').onclick = () => { newPost(); show('editor'); };
 function drawCats(){ $('cats').innerHTML = cats.map(c => `<button type="button" class="${c===ed.cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join(''); }
 $('cats').onclick = e => { const b = e.target.closest('button'); if(!b) return; ed.cat = ed.cat===b.dataset.c ? '' : b.dataset.c; drawCats(); };
+// 알뜰폰·선불폰 표시: '알뜰폰', '선불폰', '알뜰폰,선불폰' 또는 빈칸으로 저장해요
+function drawLines(){ const on=(ed.line||'').split(','); $('lines').querySelectorAll('button').forEach(b=>{ const o=on.includes(b.dataset.l); b.classList.toggle('on',o); b.setAttribute('aria-pressed',o); }); }
+$('lines').onclick = e => { const b = e.target.closest('button'); if(!b) return; const on=(ed.line||'').split(','); ed.line = ['알뜰폰','선불폰'].filter(x => x===b.dataset.l ? !on.includes(x) : on.includes(x)).join(','); drawLines(); };
 $('addCat').onclick = () => { const c = $('newCat').value.trim(); if(!c) return; if(!cats.includes(c)) cats.push(c); ed.cat = c; $('newCat').value=''; drawCats(); };
 function setThumb(v){ ed.thumb = v||''; const d=$('thumbDrop'); d.querySelectorAll('img').forEach(i=>i.remove()); if(v){ const i=document.createElement('img'); i.src=v; i.alt=''; d.appendChild(i); } $('thumbDel').style.display = v?'':'none'; }
 $('thumbFile').onchange = async e => { const f=e.target.files[0]; if(!f) return; try{ setThumb(await shrink(f,1200,220)); }catch(err){ toast(err.message); } e.target.value=''; };
@@ -425,8 +431,8 @@ $('thumbDel').onclick = () => setThumb('');
 function setSlug(){ $('slug').textContent = 'gatomobile.kr/blog/' + (slugify($('title').value) || '글-주소'); }
 $('title').oninput = setSlug;
 $('pubAtClear').onclick = () => { $('pubAt').value=''; };
-function newPost(){ ed = { id:null, cat:'', thumb:'' }; $('edTitle').textContent='블로그 글쓰기'; $('title').value=''; $('desc').value=''; $('wys').innerHTML=''; $('htm').value=''; setThumb(''); setMode('w'); drawCats(); setSlug(); $('delPost').style.display='none'; $('pubAt').value=''; }
-function openPost(p){ if(!p) return; ed = { id:p.id, cat:p.category||'', thumb:p.thumbnail||'', wasDraft:!!p.draft }; $('edTitle').textContent='글 수정'; $('title').value=p.title||''; $('desc').value=p.description||''; $('wys').innerHTML=p.content||''; $('htm').value=p.content||''; setThumb(p.thumbnail||''); setMode(/<style|<html|<!doctype/i.test(p.content||'')?'h':'w'); drawCats(); setSlug(); $('delPost').style.display=''; $('pubAt').value = isSched(p) ? toLocalInput(p.createdAt) : ''; show('editor'); }
+function newPost(){ ed = { id:null, cat:'', line:'', thumb:'' }; $('edTitle').textContent='블로그 글쓰기'; $('title').value=''; $('desc').value=''; $('wys').innerHTML=''; $('htm').value=''; setThumb(''); setMode('w'); drawCats(); drawLines(); setSlug(); $('delPost').style.display='none'; $('pubAt').value=''; }
+function openPost(p){ if(!p) return; ed = { id:p.id, cat:p.category||'', line:p.line||'', thumb:p.thumbnail||'', wasDraft:!!p.draft }; $('edTitle').textContent='글 수정'; $('title').value=p.title||''; $('desc').value=p.description||''; $('wys').innerHTML=p.content||''; $('htm').value=p.content||''; setThumb(p.thumbnail||''); setMode(/<style|<html|<!doctype/i.test(p.content||'')?'h':'w'); drawCats(); drawLines(); setSlug(); $('delPost').style.display=''; $('pubAt').value = isSched(p) ? toLocalInput(p.createdAt) : ''; show('editor'); }
 function setMode(m){ if(m===mode && m) {} if(m==='h' && mode==='w') $('htm').value=$('wys').innerHTML; if(m==='w' && mode==='h') $('wys').innerHTML=$('htm').value; mode=m; $('wys').style.display=m==='w'?'':'none'; $('htm').style.display=m==='h'?'block':'none'; document.querySelectorAll('.tb .mode').forEach(b=>b.classList.toggle('on', b.dataset.m===m)); }
 document.querySelectorAll('.tb .mode').forEach(b => b.onclick = () => setMode(b.dataset.m));
 const content = () => mode==='w' ? $('wys').innerHTML : $('htm').value;
@@ -475,7 +481,7 @@ async function savePost(draft){
   if(!draft && !body) return toast('본문을 입력해 주세요.');
   const dup = posts.find(p => p.id!==ed.id && slugify(p.title)===slugify(title));
   if(dup) return toast('같은 주소의 글이 이미 있어요. 제목을 조금 바꿔주세요.');
-  const data = { title, category: ed.cat, content: body, description: $('desc').value.trim(), thumbnail: ed.thumb, draft: !!draft, isNotice: false };
+  const data = { title, category: ed.cat, content: body, description: $('desc').value.trim(), thumbnail: ed.thumb, line: ed.line||'', draft: !!draft, isNotice: false };
   const size = JSON.stringify(data).length; if(size > 950*1024) return toast('글 용량이 너무 커요. 본문 사진 수를 줄여주세요.');
   ['saveDraft','publish'].forEach(i=>$(i).disabled=true);
   try{

@@ -69,17 +69,19 @@ js='''<script src="/assets/fs.js?v=1"></script>
 (function(){
   var E=gatoEsc,grid=document.getElementById('grid'),q=document.getElementById('q'),catsEl=document.getElementById('cats'),posts=[],cat='전체';
   function strip(h){return String(h||'').replace(/<style[\\s\\S]*?<\\/style>/gi,'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\\s+/g,' ').trim();}
+  // 알뜰폰·선불폰 표시. 표시가 없는 예전 글은 그대로 보여요.
+  function lineChips(p){return String(p.line||'').split(',').filter(function(x){return (x==='알뜰폰'||x==='선불폰')&&x!==p.category;}).map(function(x){return '<span class="chip" style="'+(x==='선불폰'?'color:#B45309;background:#FEF3E2':'color:#17704D;background:#E3F6EC')+'">'+x+'</span>';}).join('');}
   function draw(){
     var k=q.value.trim().toLowerCase();
     var list=posts.filter(function(p){return (cat==='전체'||p.category===cat)&&(!k||(p.title||'').toLowerCase().indexOf(k)>-1);});
     grid.innerHTML=list.length?list.map(function(p){
       var ex=p.description||'';
-      return '<a class="bk" href="/blog/'+encodeURIComponent(gatoSlug(p.title))+'"><div class="th">'+(p.thumbnail?'<img src="'+E(p.thumbnail)+'" alt="" loading="lazy">':E(p.category||'가토 블로그'))+'</div><div class="bd"><span style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--m)">'+(p.category?'<span class="chip">'+E(p.category)+'</span>':'')+gatoDate(p.createdAt)+'</span><strong>'+E(p.title)+'</strong>'+(ex?'<p>'+E(ex)+'</p>':'')+'</div></a>';
+      return '<a class="bk" href="/blog/'+encodeURIComponent(gatoSlug(p.title))+'"><div class="th">'+(p.thumbnail?'<img src="'+E(p.thumbnail)+'" alt="" loading="lazy">':E(p.category||'가토 블로그'))+'</div><div class="bd"><span style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--m)">'+(p.category?'<span class="chip">'+E(p.category)+'</span>':'')+lineChips(p)+gatoDate(p.createdAt)+'</span><strong>'+E(p.title)+'</strong>'+(ex?'<p>'+E(ex)+'</p>':'')+'</div></a>';
     }).join(''):'<p class="note">검색된 글이 없어요.</p>';
   }
   q.oninput=draw;
   catsEl.onclick=function(e){var b=e.target.closest('button');if(!b)return;cat=b.dataset.c;[].forEach.call(catsEl.children,function(x){x.classList.toggle('on',x===b);});draw();};
-  gatoQuery('blog',{select:['title','category','createdAt','thumbnail','description','draft'],orderBy:'createdAt',desc:true,limit:300}).then(function(rows){
+  gatoQuery('blog',{select:['title','category','createdAt','thumbnail','description','draft','line'],orderBy:'createdAt',desc:true,limit:300}).then(function(rows){
     posts=rows.filter(function(p){return p.title&&p.draft!==true&&!(p.createdAt&&new Date(p.createdAt).getTime()>Date.now());});
     var cs=['전체'];posts.forEach(function(p){if(p.category&&cs.indexOf(p.category)<0)cs.push(p.category);});
     catsEl.innerHTML=cs.length>1?cs.map(function(c){return '<button type="button" class="pill'+(c==='전체'?' on':'')+'" data-c="'+E(c)+'">'+E(c)+'</button>';}).join(''):'';

@@ -9,7 +9,7 @@ KT_OPEN='https://www.n-telecom.co.kr/gatomobile/view/open/kt/face_auth.aspx'
 LG_OPEN='https://www.n-telecom.co.kr/gatomobile/view/open/lg/face_auth.aspx'
 FB_CONFIG='''{apiKey:"AIzaSyDXed9i1ju0Nr8DXqGJZ4WMW8dcnIMP4i8",authDomain:"gato-mobile.firebaseapp.com",projectId:"gato-mobile",storageBucket:"gato-mobile.firebasestorage.app",messagingSenderId:"831742761635",appId:"1:831742761635:web:229a96a262b5b3bd9a3d16"}'''
 
-MENU=[('개통','/open/self',[('셀프개통','/open/self'),('선불폰 개통',PREPAID)]),
+MENU=[('개통','/open/self',[('셀프개통','/open/self'),('선불폰 개통','/open/prepaid')]),
       ('요금제','/plans/kt',[('KT 알뜰폰','/plans/kt'),('LG 알뜰폰','/plans/lg'),('선불요금제','/plans/prepaid')]),
       ('유심','/usim',[('유심구매','/usim'),('eSIM','/esim')]),
       ('블로그','/blog',[]),

@@ -5,6 +5,7 @@
   ],
   "rewrites": [
     { "source": "/open/self", "destination": "/open-self.html" },
+    { "source": "/open/prepaid", "destination": "/open-prepaid.html" },
     { "source": "/plans", "destination": "/plans-kt.html" },
     { "source": "/plans/kt", "destination": "/plans-kt.html" },
     { "source": "/plans/lg", "destination": "/plans-lg.html" },

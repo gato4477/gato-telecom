@@ -38,6 +38,7 @@ export default async function handler(req, res) {
   const fixed = [
     { loc: `${SITE}/`, freq: 'weekly', pri: '1.0' },
     { loc: `${SITE}/open/self`, freq: 'monthly', pri: '0.9' },
+    { loc: `${SITE}/open/prepaid`, freq: 'monthly', pri: '0.9' },
     { loc: `${SITE}/plans/kt`, freq: 'weekly', pri: '0.9' },
     { loc: `${SITE}/plans/lg`, freq: 'weekly', pri: '0.9' },
     { loc: `${SITE}/plans/prepaid`, freq: 'weekly', pri: '0.8' },

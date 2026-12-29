@@ -2,7 +2,7 @@
 (function () {
   var KT_OPEN = 'https://www.n-telecom.co.kr/gatomobile/view/open/kt/face_auth.aspx';
   var LG_OPEN = 'https://www.n-telecom.co.kr/gatomobile/view/open/lg/face_auth.aspx';
-  var PREPAID = 'https://xn--h49a23sumlf7l.kr';
+  var PREPAID = '/open/prepaid';
   var SPEC = {
     '100GB':      { gb: 100, data: '100GB',        call: '무제한', extra: '300분', sms: '무제한', qos: '5Mbps' },
     '11GB+일2GB': { gb: 71,  data: '11GB+매일2GB', call: '무제한', extra: '300분', sms: '무제한', qos: '3Mbps' },

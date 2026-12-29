@@ -43,8 +43,8 @@ export function goalOf(h) {
   if (h === 'tel:') return '전화';
   return '';
 }
-const PAGES = { '/': '메인', '/open/self': '셀프개통', '/plans': 'KT 요금제', '/plans/kt': 'KT 요금제', '/plans/lg': 'LG 요금제', '/plans/prepaid': '선불요금제', '/usim': '유심구매', '/esim': 'eSIM', '/faq': '자주 묻는 질문', '/blog': '블로그 목록', '/support/contact': '1:1 문의', '/support/center': '센터 안내', '/privacy': '개인정보처리방침', '/event': '이벤트 목록' };
-export const pageName = p => { p = (p || '/').replace(/\.html$/, '').replace(/^\/index$/, '/') || '/'; if (p === '/open-self') p = '/open/self'; if (p.startsWith('/plans-')) p = p.replace('-', '/'); return PAGES[p] || (p.startsWith('/event/') ? '이벤트 상세' : p.startsWith('/blog/') ? '블로그 · ' + p.slice(6).replace(/-/g, ' ') : p); };
+const PAGES = { '/': '메인', '/open/self': '셀프개통', '/open/prepaid': '선불폰 개통', '/plans': 'KT 요금제', '/plans/kt': 'KT 요금제', '/plans/lg': 'LG 요금제', '/plans/prepaid': '선불요금제', '/usim': '유심구매', '/esim': 'eSIM', '/faq': '자주 묻는 질문', '/blog': '블로그 목록', '/support/contact': '1:1 문의', '/support/center': '센터 안내', '/privacy': '개인정보처리방침', '/event': '이벤트 목록' };
+export const pageName = p => { p = (p || '/').replace(/\.html$/, '').replace(/^\/index$/, '/') || '/'; if (p === '/open-self') p = '/open/self'; if (p === '/open-prepaid') p = '/open/prepaid'; if (p.startsWith('/plans-')) p = p.replace('-', '/'); return PAGES[p] || (p.startsWith('/event/') ? '이벤트 상세' : p.startsWith('/blog/') ? '블로그 · ' + p.slice(6).replace(/-/g, ' ') : p); };
 
 const dayKST = d => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 const timeKST = d => d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });

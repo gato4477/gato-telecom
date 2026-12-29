@@ -140,6 +140,14 @@ function lineChips(post) {
     .join('');
 }
 
+// 아직 발행되지 않은(또는 주소가 바뀐) 블로그 글로 가는 링크는 글자만 보여요. 그 글이 발행되면 링크가 저절로 살아나요.
+function unlinkUnpublished(body, isLive) {
+  return body.replace(/<a\b[^>]*\bhref=(["'])(?:https?:\/\/(?:www\.)?gatomobile\.kr)?\/blog\/([^"'?#\/]+)[^"']*\1[^>]*>([\s\S]*?)<\/a>/gi, (all, q, raw, inner) => {
+    let slug = raw; try { slug = decodeURIComponent(raw); } catch (e) {}
+    return isLive(slug) ? all : inner;
+  });
+}
+
 module.exports = async (req, res) => {
   const slug = decodeURIComponent(req.query.slug || '');
 
@@ -185,7 +193,9 @@ module.exports = async (req, res) => {
     );
   }
 
-  const { styles, body } = splitContent(post.content);
+  const { styles, body: rawBody } = splitContent(post.content);
+  const slugs = new Set(live.flatMap(p => [slugify(p.title), p.id]));
+  const body = unlinkUnpublished(rawBody, s => slugs.has(s) || slugs.has(MOVED[s]));
   const related = relatedPosts(post, live);
   const summary = (post.description || '').trim().slice(0, 155) || makeSummary(body);
   const url = `${SITE}/blog/${encodeURIComponent(slugify(post.title))}`;

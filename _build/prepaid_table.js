@@ -1,4 +1,4 @@
-// 선불 요금(assets/plans.js의 PRE)을 plans-prepaid.html 요금표와 index.html 선불폰 구역에 글자로 넣어요.
+// 선불 요금(assets/plans.js의 PRE)을 plans-prepaid.html 요금표와 index.html 선불폰 탭에 글자로 넣어요.
 // 구글이 자바스크립트 없이도 가격을 읽게 하려는 용도예요. 선불 요금을 바꾸면 실행: node _build/prepaid_table.js
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -17,7 +17,7 @@ ${rows}
 }
 function homeCard([net, i, tag]) {
   const p = PRE[net][i];
-  return `<a class="prc" href="/plans/prepaid"><span class="chip">${tag}</span><strong>${esc(p.name)}</strong><span class="d">데이터 ${esc(p.data)} · 통화 ${esc(p.call)}</span><span class="price">월 <strong>${p.price}</strong>원</span></a>`;
+  return `<article class="pc"><div class="top"><span class="chip">${tag}</span><h3>선불폰 ${esc(p.name)}</h3></div><div class="sp"><span>데이터 <b>${esc(p.data)}</b></span><span>통화 ${esc(p.call)}</span><span>문자 ${esc(p.sms)}</span>${p.qos === '-' ? '' : `<span>소진 후 ${p.qos}</span>`}</div><div class="bt"><span class="price">월 <strong>${p.price}</strong>원</span><span style="display:flex;gap:8px"><a class="btn sm gray" href="/plans/prepaid">상세보기</a><a class="btn sm" href="${win.GATO_PLANS.PREPAID}" target="_blank" rel="noopener">가입하기</a></span></div></article>`;
 }
 function inject(file, html) {
   const f = path.join(root, file), s = fs.readFileSync(f, 'utf8');

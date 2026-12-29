@@ -78,14 +78,10 @@
 .pc .bt{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .price{font-size:15px;color:var(--pri);font-weight:700}
 .price strong{font-size:26px;font-weight:900}
-.pre-h{background:#FFF8E1;border-radius:28px;padding:44px 48px;display:flex;flex-direction:column;gap:22px;word-break:keep-all}
-.pre-h h2{margin:0;font-size:30px;font-weight:900;line-height:1.35;color:#5A4710}
-.pre-h p{margin:0;font-size:16px;line-height:1.7;color:#5F5330}
-.pre-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.prc{background:#fff;border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--t)}
-.prc>strong{font-size:19px;font-weight:900}
-.prc .d{font-size:14px;color:#4B5563}
-@media (max-width:700px){.pre-h{padding:32px 20px;border-radius:22px}.pre-h h2{font-size:25px}.pre-g{grid-template-columns:1fr}}
+.pre-n{margin:0;font-size:15px;line-height:1.7;color:#D5E6F3;word-break:keep-all}
+#prePanel{flex:1 1 auto;display:flex;flex-direction:column;gap:14px}
+#prePanel .pc{flex:1 1 0;justify-content:space-between}
+#prePanel[hidden],#pcards[hidden]{display:none!important}
 .allp{font-size:15px;font-weight:700;color:#fff;white-space:nowrap}
 .allp:hover{color:#C8E2F3}
 .bl-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:24px 0 8px}
@@ -168,25 +164,20 @@
 </a>
 </section>
 
-<section class="plans" aria-label="제휴 요금제">
+<section class="plans" aria-label="알뜰폰·선불폰 요금제">
 <div class="l">
-<h2>지금 많이 찾는<br><span>제휴 요금제</span></h2>
+<h2>지금 많이 찾는<br><span>인기 요금제</span></h2>
 <div class="ptabs" id="ptabs" role="tablist" aria-label="요금제 분류"></div>
 </div>
-<div class="r"><div class="rh"><a href="/plans/kt" class="allp" id="allp">전체 요금제 보기 ›</a></div><div id="pcards"></div></div>
-</section>
-
-<section class="pre-h" aria-labelledby="preH">
-<h2 id="preH">앤텔레콤 선불폰</h2>
-<p>약정과 위약금 없이 충전해서 쓰는 선불폰이에요. 다른 통신사에 미납 요금이 있어도 개통할 수 있고, KT망과 LG U+망 중에서 고를 수 있어요.</p>
-<div class="pre-g">
+<div class="r"><div class="rh"><a href="/plans/kt" class="allp" id="allp">전체 요금제 보기 ›</a></div><div id="pcards"></div>
+<div id="prePanel" hidden>
+<p class="pre-n">약정 없이 충전해서 쓰는 앤텔레콤 선불폰이에요. 다른 통신사에 미납 요금이 있어도 개통할 수 있어요.</p>
 <!--선불요금 시작-->
-<a class="prc" href="/plans/prepaid"><span class="chip">가볍게 쓸 때</span><strong>기본1</strong><span class="d">데이터 300MB · 통화 50분</span><span class="price">월 <strong>12,100</strong>원</span></a>
-<a class="prc" href="/plans/prepaid"><span class="chip">많이 찾는 요금제</span><strong>396 10.3GB</strong><span class="d">데이터 10.3GB · 통화 기본제공</span><span class="price">월 <strong>39,600</strong>원</span></a>
-<a class="prc" href="/plans/prepaid"><span class="chip">데이터 많이 쓸 때</span><strong>770</strong><span class="d">데이터 11GB+매일2GB · 통화 기본제공</span><span class="price">월 <strong>77,000</strong>원</span></a>
+<article class="pc"><div class="top"><span class="chip">가볍게 쓸 때</span><h3>선불폰 기본1</h3></div><div class="sp"><span>데이터 <b>300MB</b></span><span>통화 50분</span><span>문자 30건</span></div><div class="bt"><span class="price">월 <strong>12,100</strong>원</span><span style="display:flex;gap:8px"><a class="btn sm gray" href="/plans/prepaid">상세보기</a><a class="btn sm" href="https://xn--h49a23sumlf7l.kr" target="_blank" rel="noopener">가입하기</a></span></div></article>
+<article class="pc"><div class="top"><span class="chip">많이 찾는 요금제</span><h3>선불폰 396 10.3GB</h3></div><div class="sp"><span>데이터 <b>10.3GB</b></span><span>통화 기본제공</span><span>문자 기본제공</span><span>소진 후 3Mbps</span></div><div class="bt"><span class="price">월 <strong>39,600</strong>원</span><span style="display:flex;gap:8px"><a class="btn sm gray" href="/plans/prepaid">상세보기</a><a class="btn sm" href="https://xn--h49a23sumlf7l.kr" target="_blank" rel="noopener">가입하기</a></span></div></article>
+<article class="pc"><div class="top"><span class="chip">데이터 많이 쓸 때</span><h3>선불폰 770</h3></div><div class="sp"><span>데이터 <b>11GB+매일2GB</b></span><span>통화 기본제공</span><span>문자 기본제공</span><span>소진 후 3Mbps</span></div><div class="bt"><span class="price">월 <strong>77,000</strong>원</span><span style="display:flex;gap:8px"><a class="btn sm gray" href="/plans/prepaid">상세보기</a><a class="btn sm" href="https://xn--h49a23sumlf7l.kr" target="_blank" rel="noopener">가입하기</a></span></div></article>
 <!--선불요금 끝-->
-</div>
-<a class="btn" style="align-self:flex-start;background:#FFE08A;color:#5A4710" href="/plans/prepaid">선불폰 요금제 모두 보기</a>
+</div></div>
 </section>
 
 <section aria-label="블로그" style="display:flex;flex-direction:column;gap:24px">
@@ -237,10 +228,14 @@
   if(hm[location.hash]){location.replace(hm[location.hash]);return;}
   var E=gatoEsc;
   /* 요금제 탭 */
-  var HOME=GATO_PLANS.HOME, cur=0, tabs=document.getElementById('ptabs'), cards=document.getElementById('pcards');
+  var HOME=GATO_PLANS.HOME.slice(), cur=0, tabs=document.getElementById('ptabs'), cards=document.getElementById('pcards');
+  /* 선불폰 탭 내용은 구글이 읽을 수 있게 HTML(#prePanel)에 미리 들어 있어요 */
+  HOME.splice(0,0,{id:'prepaid',label:'선불폰 요금제'});
   function drawPlans(){
     tabs.innerHTML=HOME.map(function(t,i){return '<button type="button" role="tab" aria-selected="'+(i===cur)+'" class="'+(i===cur?'on':'')+'" data-i="'+i+'">'+E(t.label)+'</button>';}).join('');
-    document.getElementById('allp').href=HOME[cur].id==='lg'?'/plans/lg':'/plans/kt';
+    var pre=HOME[cur].id==='prepaid';cards.hidden=pre;document.getElementById('prePanel').hidden=!pre;
+    document.getElementById('allp').href=pre?'/plans/prepaid':HOME[cur].id==='lg'?'/plans/lg':'/plans/kt';
+    if(pre)return;
     cards.innerHTML=HOME[cur].plans.map(function(p){
       return '<article class="pc"><div class="top"><span class="chip'+(p.net==='KT망'?'':' pink')+'">'+E(p.net)+'</span>'+(p.promo?'<span class="chip warn">+10GB 프로모션</span>':'')+'<h3>'+E(p.name)+'</h3></div>'+
       '<div class="sp"><span>데이터 <b>'+E(p.data)+'</b></span><span>통화 '+E(p.call)+'</span><span>문자 '+E(p.sms)+'</span><span>소진 후 '+E(p.qos)+'</span></div>'+

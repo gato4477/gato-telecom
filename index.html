@@ -230,7 +230,7 @@
   /* 요금제 탭 */
   var HOME=GATO_PLANS.HOME.slice(), cur=0, tabs=document.getElementById('ptabs'), cards=document.getElementById('pcards');
   /* 선불폰 탭 내용은 구글이 읽을 수 있게 HTML(#prePanel)에 미리 들어 있어요 */
-  HOME.splice(1,0,{id:'prepaid',label:'선불폰 요금제'});
+  HOME.splice(0,0,{id:'prepaid',label:'선불폰 요금제'});
   function drawPlans(){
     tabs.innerHTML=HOME.map(function(t,i){return '<button type="button" role="tab" aria-selected="'+(i===cur)+'" class="'+(i===cur?'on':'')+'" data-i="'+i+'">'+E(t.label)+'</button>';}).join('');
     var pre=HOME[cur].id==='prepaid';cards.hidden=pre;document.getElementById('prePanel').hidden=!pre;

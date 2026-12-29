@@ -108,6 +108,7 @@
 <h3>LG U+망 선불폰 요금제</h3>
 <div class="gt-x"><table class="gt"><caption class="sr">앤텔레콤 LG U+망 선불폰 요금제</caption><thead><tr><th scope="col">요금제</th><th scope="col">월 요금</th><th scope="col">데이터</th><th scope="col">소진 후 속도</th><th scope="col">통화</th><th scope="col">문자</th></tr></thead><tbody>
 <tr><th scope="row">기본1</th><td class="pw">12,100원</td><td>300MB</td><td>-</td><td>50분</td><td>30건</td></tr>
+<tr><th scope="row">선불 데이터 2.5GB</th><td class="pw">17,000원</td><td>2.5GB</td><td>-</td><td>100분</td><td>50건</td></tr>
 <tr><th scope="row">선불 300분</th><td class="pw">20,800원</td><td>300MB</td><td>최대 400Kbps</td><td>300분</td><td>300건</td></tr>
 <tr><th scope="row">300MB 라이트</th><td class="pw">33,000원</td><td>300MB</td><td>최대 1Mbps</td><td>기본제공</td><td>기본제공</td></tr>
 <tr><th scope="row">396 10.3GB</th><td class="pw">39,600원</td><td>10.3GB</td><td>최대 3Mbps</td><td>기본제공</td><td>기본제공</td></tr>
@@ -168,12 +169,12 @@
 </div>
 </footer>
 <script src="/assets/site.js?v=2" defer></script>
-<script src="/assets/plans.js?v=1"></script>
+<script src="/assets/plans.js?v=2"></script>
 <script>
 (function(){
   var TAB='prepaid', P=GATO_PLANS, E=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
   var st={partner:'all',pnet:'kt',sort:'rec'};
-  var REC=['11GB+일2GB','15GB','100GB','10GB','7GB','300분+15GB','100분+15GB'], REC_LG=[1,4,0,2,3], REC_PRE=[3,4,6,0,1,5,2];
+  var REC=['11GB+일2GB','15GB','100GB','10GB','7GB','300분+15GB','100분+15GB'], REC_LG=[1,4,0,2,3], REC_PRE=[3,4,6,0,7,1,5,2];
   var num=function(p){return Number(p.replace(/,/g,''));};
   var SORTS=[['rec','추천 순',function(a,b){return a.rank-b.rank;}],['low','낮은 가격 순',function(a,b){return num(a.price)-num(b.price);}],['high','높은 가격 순',function(a,b){return num(b.price)-num(a.price);}],['data','데이터 많은 순',function(a,b){return b.gb-a.gb||num(a.price)-num(b.price);}],['promo','프로모션 먼저',function(a,b){return (b.promo?1:0)-(a.promo?1:0)||num(a.price)-num(b.price);}]];
   var ALL={id:'all',label:'전체',color:'#1E2630'};

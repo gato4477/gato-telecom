@@ -46,7 +46,8 @@
       { name: '396 10.3GB',      price: '39,600', gb: 10.3, data: '10.3GB',       call: '기본제공', extra: '50분',  sms: '기본제공', qos: '3Mbps', best: true },
       { name: '5G 선불464 20GB', price: '46,400', gb: 20,   data: '20GB+',        call: '기본제공', extra: '50분',  sms: '기본제공', qos: '3Mbps', best: true },
       { name: '770',             price: '77,000', gb: 71,   data: '11GB+매일2GB', call: '기본제공', extra: '300분', sms: '기본제공', qos: '3Mbps' },
-      { name: '매일 5GB',        price: '85,900', gb: 150,  data: '매일 5GB',     call: '기본제공', extra: '300분', sms: '기본제공', qos: '5Mbps', best: true }
+      { name: '매일 5GB',        price: '85,900', gb: 150,  data: '매일 5GB',     call: '기본제공', extra: '300분', sms: '기본제공', qos: '5Mbps', best: true },
+      { name: '선불 데이터 2.5GB', price: '17,000', gb: 2.5, data: '2.5GB',       call: '100분',    extra: '-',     sms: '50건',     qos: '-' }
     ]
   };
   function kt(partnerId, key) {

@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const qos = p => p.qos === '-' ? '-' : '최대 ' + p.qos;
 
 function table(net, label) {
-  const rows = PRE[net].map(p => `<tr><th scope="row">${esc(p.name)}</th><td class="pw">${p.price}원</td><td>${esc(p.data)}</td><td>${qos(p)}</td><td>${esc(p.call)}</td><td>${esc(p.sms)}</td></tr>`).join('\n');
+  const rows = [...PRE[net]].sort((a, b) => a.price.replace(',', '') - b.price.replace(',', '')).map(p => `<tr><th scope="row">${esc(p.name)}</th><td class="pw">${p.price}원</td><td>${esc(p.data)}</td><td>${qos(p)}</td><td>${esc(p.call)}</td><td>${esc(p.sms)}</td></tr>`).join('\n');
   return `<h3>${label}</h3>
 <div class="gt-x"><table class="gt"><caption class="sr">앤텔레콤 ${label}</caption><thead><tr><th scope="col">요금제</th><th scope="col">월 요금</th><th scope="col">데이터</th><th scope="col">소진 후 속도</th><th scope="col">통화</th><th scope="col">문자</th></tr></thead><tbody>
 ${rows}

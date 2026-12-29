@@ -124,7 +124,8 @@ function relatedPosts(post, live, count = 3) {
       let same = 0;
       for (const x of other) if (mine.has(x)) same++;
       const score = same / Math.sqrt((mine.size || 1) * (other.size || 1))
-        + (post.category && p.category === post.category ? 0.15 : 0);
+        + (post.category && p.category === post.category ? 0.15 : 0)
+        + (post.line && p.line === post.line ? 0.3 : 0); // 알뜰폰·선불폰 표시가 같은 글을 먼저
       return { p, score };
     })
     .sort((a, b) => b.score - a.score || String(b.p.createdAt || '').localeCompare(String(a.p.createdAt || '')))

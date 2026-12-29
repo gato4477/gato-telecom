@@ -267,6 +267,7 @@ import * as FS from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firesto
 import { initVisits } from "/assets/admin-visits.js?v=6";
 import { Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getFirestore, collection, addDoc, getDocs, getDoc, doc, deleteDoc, updateDoc, orderBy, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { importInbox, isGone, goneMark } from "/assets/admin-inbox.js?v=1";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 const app = initializeApp({apiKey:"AIzaSyDXed9i1ju0Nr8DXqGJZ4WMW8dcnIMP4i8",authDomain:"gato-mobile.firebaseapp.com",projectId:"gato-mobile",storageBucket:"gato-mobile.firebasestorage.app",messagingSenderId:"831742761635",appId:"1:831742761635:web:229a96a262b5b3bd9a3d16"});
 const db = getFirestore(app), auth = getAuth(app);
@@ -408,13 +409,24 @@ async function showViews(){
     document.querySelectorAll('[data-views]').forEach(el => el.textContent = '조회 ' + (m.get(el.dataset.views.normalize()) || 0));
   }catch(e){ console.error(e); }
 }
+/* 매일 써 둔 글을 로그인할 때 한 번 임시저장으로 가져와요 */
+let inboxDone = false;
+async function checkInbox(docs){
+  if(inboxDone || !auth.currentUser) return; inboxDone = true;
+  try{
+    const r = await importInbox({ db, fs:FS, uid:auth.currentUser.uid, docs });
+    if(r.added){ toast('새 글 '+r.added+'편이 임시저장으로 들어왔어요.'); loadPosts(); }
+    else if(r.failed.length) toast('새 글 '+r.failed.length+'편을 가져오지 못했어요.');
+    if(r.skipped.length) console.warn('같은 제목이 있어 가져오지 않은 글', r.skipped);
+  }catch(e){ console.error(e); }
+}
 async function loadPosts(){
   try{
     const snap = await getDocs(query(collection(db,'blog'), orderBy('createdAt','desc')));
-    posts = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    const all = snap.docs.map(d => ({ id:d.id, ...d.data() })); posts = all.filter(p => !isGone(p));
     posts.forEach(p => { if(p.category && !cats.includes(p.category)) cats.push(p.category); });
     $('postList').innerHTML = posts.length ? posts.map(p => `<div class="row"><span class="st ${p.draft||isSched(p)?'dr':'pub'}">${p.draft?'임시저장':isSched(p)?'예약':'발행'}</span>${p.category?`<span class="chip">${esc(p.category)}</span>`:''}<span class="tt">${esc(p.title)}</span><span class="dd">${fmt(p.createdAt)}</span>${p.draft||isSched(p)?'':`<span class="dd" data-views="/blog/${esc(slugify(p.title))}"></span>`}<button type="button" class="sb" data-e="${p.id}">수정</button>${p.draft||isSched(p)?'':`<a class="sb" style="display:inline-flex;align-items:center" href="/blog/${encodeURIComponent(slugify(p.title))}" target="_blank" rel="noopener">보기</a>`}</div>`).join('') : '<p class="note" style="padding:20px">아직 글이 없어요.</p>';
-    showViews();
+    showViews(); checkInbox(all);
   } catch(e){ console.error(e); $('postList').innerHTML = '<p class="note" style="padding:20px">글을 불러오지 못했어요.</p>'; }
 }
 $('postList').onclick = e => { const b = e.target.closest('button[data-e]'); if(!b) return; openPost(posts.find(p=>p.id===b.dataset.e)); };
@@ -500,7 +512,7 @@ async function savePost(draft){
 }
 $('saveDraft').onclick = () => savePost(true);
 $('publish').onclick = () => savePost(false);
-$('delPost').onclick = async () => { if(!ed.id || !confirm('이 글을 삭제할까요? 되돌릴 수 없어요.')) return; try{ await deleteDoc(doc(db,'blog',ed.id)); toast('삭제했어요.'); loadPosts(); show('list'); }catch(e){ toast('삭제하지 못했어요.'); } };
+$('delPost').onclick = async () => { if(!ed.id || !confirm('이 글을 삭제할까요? 되돌릴 수 없어요.')) return; try{ if(ed.id.startsWith('inbox-')) await FS.setDoc(doc(db,'blog',ed.id), goneMark(FS)); else await deleteDoc(doc(db,'blog',ed.id)); toast('삭제했어요.'); loadPosts(); show('list'); }catch(e){ toast('삭제하지 못했어요.'); } };
 
 /* ---------- 배너 ---------- */
 let banners = [], bImg = '', bEdit = null, fixedB = null;

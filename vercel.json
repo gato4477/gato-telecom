@@ -30,6 +30,7 @@
       { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive, nosnippet" },
       { "key": "Cache-Control", "value": "no-store" }
     ] },
+    { "source": "/blog-inbox/(.*)", "headers": [ { "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/assets/(.*)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=3600" } ] },
     { "source": "/img/(.*)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=604800" } ] }
   ]

@@ -6,6 +6,7 @@
 - 전체 다시 만들기: `sh _build/build_all.sh`
 - 페이지별: `p_index.py`(메인), `p_pages1.py`(셀프개통·유심), `p_plans.py`(요금제), `p_esim.py`(eSIM), `p_faq_blog.py`(FAQ·블로그 목록), `p_support.py`(1:1 문의·센터 안내), `p_partner.py`(제휴문의)
 - `data/`: FAQ 원본(faqs.json), eSIM 원본
+- `blog_inbox.py`: 매일 쓰는 글을 대기함(`/blog-inbox/`)에 잠가서 넣기. 관리자가 로그인하면 임시저장으로 들어가요.
 - `motion/`: 메인 게이지 영상 원본(gauge.html)과 녹화 스크립트
 
 이 폴더는 `.vercelignore`로 배포에서 빠져 있어 사이트에는 올라가지 않아요.

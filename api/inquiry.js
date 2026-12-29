@@ -23,6 +23,9 @@ module.exports = async (req, res) => {
   const contact = clean(body.contact, 80);
   const message = clean(body.message, 2000);
   const topic = clean(body.topic, 20) || '1:1 문의';
+  // 1:1 문의 화면에서 고른 종류. 이 칸이 없는 제휴문의에서는 표시하지 않음
+  const hasKind = body.kind !== undefined;
+  const kind = ['알뜰폰', '선불폰'].includes(body.kind) ? body.kind : '';
   if (!contact || !message) return res.status(400).json({ ok: false, error: 'empty' });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
@@ -38,7 +41,8 @@ module.exports = async (req, res) => {
 
   const when = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
   const text =
-    `🔵 <b>[가토통신 홈페이지] ${escHtml(topic)}</b>\n` +
+    `🔵 <b>[가토통신 홈페이지] ${escHtml(topic)}${kind ? ' · ' + kind : ''}</b>\n` +
+    (hasKind ? `문의 종류: ${kind || '선택 안 함'}\n` : '') +
     `사이트: gatomobile.kr\n` +
     `연락처: ${escHtml(contact)}\n` +
     `시간: ${escHtml(when)}\n\n` +

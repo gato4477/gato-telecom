@@ -34,6 +34,13 @@
 .fm input[type=text],.fm textarea{border:1px solid var(--line2);border-radius:12px;padding:14px 16px;font-size:15px;outline:none}
 .fm input[type=text]{height:52px;padding:0 16px}
 .fm input:focus,.fm textarea:focus{border-color:var(--pri)}
+.kd{border:0;margin:0;padding:0;min-width:0}
+.kd legend{padding:0;margin-bottom:8px;font-size:15px;font-weight:700}
+.kd legend small{font-size:13px;font-weight:400;color:var(--m);margin-left:6px}
+.kd-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kd-b button{height:52px;border:1.5px solid var(--line2);border-radius:12px;background:#fff;color:var(--t);font-size:16px;font-weight:700}
+.kd-b button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.kd-b button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .agree{font-size:13px;line-height:1.8;color:var(--m);background:var(--bg);border-radius:12px;padding:12px 16px}
 .err{font-size:14px;color:var(--warn);min-height:20px}
 .done{padding:40px 30px;display:none;flex-direction:column;align-items:center;gap:12px;text-align:center}
@@ -58,6 +65,7 @@
 </section>
 <form class="card fm" id="fm" novalidate>
 <h2 style="margin:0;font-size:20px;font-weight:900" id="ftitle">문의 남기기</h2>
+<fieldset class="kd" id="kind"><legend>어떤 문의인가요?<small>안 골라도 보낼 수 있어요</small></legend><div class="kd-b"><button type="button" data-kind="알뜰폰" aria-pressed="false">알뜰폰</button><button type="button" data-kind="선불폰" aria-pressed="false">선불폰</button></div></fieldset>
 <label class="f"><span>연락받을 전화번호 또는 이메일</span><input type="text" id="contact" autocomplete="tel" placeholder="전화번호 또는 이메일 주소" maxlength="80"></label>
 <label class="f"><span>문의 내용</span><textarea id="msg" rows="6" placeholder="궁금한 내용을 편하게 적어주세요" maxlength="2000"></textarea></label>
 <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -89,8 +97,13 @@
 <script src="/assets/site.js?v=2" defer></script>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i);},topic=new URLSearchParams(location.search).get('topic');
-  if(topic==='partner'){$('ftitle').textContent='제휴 문의 남기기';$('msg').placeholder='지역, 운영 중인 매장 여부, 궁금한 점을 적어주세요';}
+  var $=function(i){return document.getElementById(i);},topic=new URLSearchParams(location.search).get('topic'),kind='';
+  if(topic==='partner'){$('ftitle').textContent='제휴 문의 남기기';$('msg').placeholder='지역, 운영 중인 매장 여부, 궁금한 점을 적어주세요';$('kind').style.display='none';}
+  var kb=$('kind').querySelectorAll('button');
+  kb.forEach(function(b){b.addEventListener('click',function(){
+    kind=kind===b.dataset.kind?'':b.dataset.kind;
+    kb.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.kind===kind?'true':'false');});
+  });});
   $('fm').addEventListener('submit',function(e){
     e.preventDefault();
     var c=$('contact').value.trim(),m=$('msg').value.trim();
@@ -98,7 +111,7 @@
     if(!m)return $('err').textContent='문의 내용을 적어주세요.';
     if(!$('agree').checked)return $('err').textContent='개인정보 수집·이용에 동의해 주세요.';
     $('err').textContent='';$('send').disabled=true;$('send').textContent='보내는 중…';
-    fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact:c,message:m,topic:topic==='partner'?'제휴문의':'1:1 문의',hp:$('hp').value,page:location.pathname})})
+    fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact:c,message:m,topic:topic==='partner'?'제휴문의':'1:1 문의',kind:topic==='partner'?undefined:kind,hp:$('hp').value,page:location.pathname})})
     .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||'fail');});})
     .then(function(){$('fm').style.display='none';$('done').style.display='flex';if(window.gtag)gtag('event','inquiry_submit',{topic:topic||'general'});})
     .catch(function(e){var code=(e&&e.message)||'network';$('err').textContent='전송에 실패했어요. 카카오톡이나 전화로 연락 주세요. (오류: '+code+')';$('send').disabled=false;$('send').textContent='문의 남기기';});

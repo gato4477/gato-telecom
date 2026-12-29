@@ -165,6 +165,15 @@ module.exports = async (req, res) => {
     return res.status(301).end();
   }
 
+  // 내려간 글 중 같은 내용을 다루는 사이트 페이지가 있으면 그 페이지로 보냄
+  const MOVED_PAGE = {
+    '선불폰-요금제-가격표와-고르는-기준-ktlg-한눈에-보기': '/plans/prepaid'
+  };
+  if (!post && MOVED_PAGE[slug]) {
+    res.setHeader('Location', MOVED_PAGE[slug]);
+    return res.status(301).end();
+  }
+
   if (!post) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.status(404).send(

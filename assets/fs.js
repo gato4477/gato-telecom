@@ -30,6 +30,12 @@
         });
       });
   };
+  /* 글 하나에서 필요한 항목만 받기 */
+  window.gatoDoc = function (collection, id, fields) {
+    return fetch(BASE + '/' + collection + '/' + encodeURIComponent(id) + '?key=' + KEY + fields.map(function (f) { return '&mask.fieldPaths=' + f; }).join(''))
+      .then(function (r) { if (!r.ok) throw new Error('firestore ' + r.status); return r.json(); })
+      .then(function (d) { return unwrap(d.fields || {}); });
+  };
   window.gatoSlug = function (t) {
     return (t || '').trim().replace(/[^가-힣a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').toLowerCase().slice(0, 80);
   };

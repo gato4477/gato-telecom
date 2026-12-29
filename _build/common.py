@@ -64,7 +64,7 @@ def header(active):
 <div class="hd-in">
 <a href="/" class="logo" aria-label="가토통신 홈"><b>가토통신</b><span>× 앤텔레콤</span></a>
 <nav class="gnb" aria-label="주 메뉴">{''.join(items)}</nav>
-<a href="{PREPAID}" target="_blank" rel="noopener" class="hd-pre">선불폰</a>
+<a href="/open/prepaid" class="hd-pre">선불폰</a>
 <button type="button" class="mbtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mnav"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
 </div>
 <nav class="mnav" id="mnav" aria-label="모바일 메뉴">{''.join(mitems)}<h3>가토선불폰</h3><a href="{PREPAID}" target="_blank" rel="noopener">선불폰 사이트 바로가기</a></nav>

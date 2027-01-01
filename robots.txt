@@ -4,3 +4,4 @@ Disallow: /api/
 Disallow: /admin
 
 Sitemap: https://gatomobile.kr/sitemap.xml
+#DaumWebMasterTool:e74cacdaebf8789755db366beeba16b9b3034e872b962d071d61660162bfdb1b:gD6Qq02aVyM6vn8lYCkg4g==

@@ -19,7 +19,7 @@
     { id: 'olive',   label: '올리브영',    color: '#5E8F1F', benefit: '매월 올리브영 상품권 5,000원', list: P5 },
     { id: 'millie',  label: '밀리의 서재', color: '#7B3FE4', benefit: '매월 밀리의 서재 구독권 (11,900원 상당)', list: P4.concat([['15GB', '23,500'], ['10GB', '22,300'], ['7GB', '19,500']]) },
     { id: 'cu',      label: 'CU',          color: '#5A2D82', benefit: 'CU 20% 할인 (매월 5,000원 한도)', list: P4.concat([['15GB', '24,000'], ['10GB', '22,300']]) },
-    { id: 'coupang', label: '쿠팡',        color: '#C0392B', benefit: '매월 쿠팡캐시 5,000원', list: [['100GB', '45,500'], ['11GB+일2GB', '39,900'], ['7GB', '25,800']] },
+    { id: 'coupang', label: '쿠팡',        color: '#C0392B', benefit: '매월 쿠팡캐시 5,000원', list: P5 },
     { id: 'npay',    label: '네이버페이',  color: '#03A94D', benefit: '매월 네이버페이 포인트 5,000P', list: P5 }
   ];
   var LG = [

@@ -82,7 +82,7 @@
 <p class="q">통화</p><div class="ch two" data-k="pc"><button type="button" data-v="few">가끔 해요</button><button type="button" data-v="many">자주 해요</button></div>
 <p class="q">데이터</p><div class="ch three" data-k="pd"><button type="button" data-v="0">거의 안 써요</button><button type="button" data-v="10">하루 1~2시간</button><button type="button" data-v="70">많이 써요</button></div>
 <div id="pr" class="prs" aria-live="polite" hidden></div><a class="btn lg all" href="/plans/prepaid">선불폰 요금제 모두 보기</a></section>
-</div></main><script src="/assets/plans.js?v=3"></script><script>
+</div></main><script src="/assets/plans.js?v=4"></script><script>
 (function(){var st={pn:"kt"},$=function(i){return document.getElementById(i)};
 function plans(){var r=$('pr');if(!st.pc||st.pd==null)return;var need=+st.pd,l=window.GATO_PLANS.PRE[st.pn].filter(function(p){return p.gb>=need&&(st.pc==='few'||p.call==='기본제공')}).sort(function(a,b){return parseInt(a.price.replace(',',''))-parseInt(b.price.replace(',',''))}).slice(0,2);r.hidden=false;r.innerHTML=l.map(function(p){return '<div><b>'+p.name+'</b><p>데이터 '+p.data+'<br>통화 '+p.call+' · 문자 '+p.sms+'</p>월 <strong>'+p.price+'</strong>원</div>'}).join('')}
 function draw(){plans();
